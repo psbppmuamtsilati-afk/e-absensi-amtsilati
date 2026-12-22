@@ -4,110 +4,151 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E-Absensi Asatidz Terpadu</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Library Scan QR Kamera HP -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <!-- Library Generator Kode QR Asatidz -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    .nav-active { background-color: #047857; color: #ffffff; font-weight: 600; }
-    #reader video { border-radius: 12px; width: 100% !important; }
+    .nav-active {
+      background: linear-gradient(90deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -6px rgba(5, 150, 105, 0.55);
+    }
+    #reader video { border-radius: 14px; width: 100% !important; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col md:flex-row">
 
-  <!-- SIDEBAR KIRI -->
-  <aside class="w-full md:w-64 bg-emerald-900 text-emerald-50 flex-shrink-0 flex flex-col shadow-xl">
-    <div class="p-5 border-b border-emerald-800">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow">
-          <i class="fa-solid fa-mosque"></i>
+  <!-- TOPBAR MOBILE -->
+  <header class="md:hidden bg-emerald-950 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-emerald-800 border border-emerald-700 flex items-center justify-center overflow-hidden flex-shrink-0">
+        <img id="mobileLogoImg" alt="Logo" class="w-full h-full object-contain hidden" />
+        <i id="mobileLogoIcon" class="fa-solid fa-mosque text-emerald-300"></i>
+      </div>
+      <div class="truncate">
+        <div id="mobileNamaLembaga" class="text-sm font-bold truncate">E-ABSENSI ASATIDZ</div>
+        <div class="text-[11px] text-emerald-300">Sistem Absensi Pesantren</div>
+      </div>
+    </div>
+    <button onclick="toggleSidebar(true)" class="p-2 rounded-lg bg-emerald-900 hover:bg-emerald-800">
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+  </header>
+
+  <!-- BACKDROP MOBILE -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-black/50 z-30 md:hidden"></div>
+
+  <!-- SIDEBAR KIRI MODERN -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-72 bg-emerald-950 text-emerald-50 flex-shrink-0 flex flex-col shadow-2xl z-40 -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-emerald-800/80 bg-gradient-to-b from-emerald-900/70 to-transparent">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-inner flex-shrink-0">
+            <img id="sidebarLogoImg" alt="Logo Pesantren" class="w-full h-full object-contain hidden" />
+            <i id="sidebarLogoIcon" class="fa-solid fa-mosque text-emerald-800 text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="namaLembagaSidebar" class="font-bold text-sm leading-snug truncate">E-ABSENSI ASATIDZ</h1>
+            <p id="subtitleLembagaSidebar" class="text-[11px] text-emerald-300 truncate">Binnadzhor • Amtsilati • ITQ</p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-bold text-sm leading-tight" id="namaLembagaSidebar">E-ABSENSI ASATIDZ</h1>
-          <p class="text-xs text-emerald-300">Binnadzhor • Amtsilati • ITQ</p>
-        </div>
+        <button onclick="toggleSidebar(false)" class="md:hidden text-emerald-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
       </div>
     </div>
 
-    <nav class="p-3 space-y-1 flex-1 overflow-x-auto md:overflow-visible flex md:block gap-1">
-      <button onclick="showTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 whitespace-nowrap transition">
-        <i class="fa-solid fa-chart-pie w-5"></i> Dasbor & Rekap
+    <!-- Menu Navigasi -->
+    <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
+      <div class="px-3 pt-1 pb-1.5 text-[10px] uppercase tracking-widest text-emerald-400/90 font-semibold">Umum</div>
+      <button onclick="showTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 transition">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dasbor & Rekap
       </button>
-      <button onclick="showTab('izin')" id="btn-izin" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-envelope-open-text w-5"></i> Form Perizinan
+      <button onclick="showTab('izin')" id="btn-izin" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-envelope-open-text w-5 text-center"></i> Form Perizinan
       </button>
-      <div class="hidden md:block pt-3 pb-1 px-3 text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Khusus Admin (PIN)</div>
-      <button onclick="showTab('scan', true)" id="btn-scan" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-qrcode w-5"></i> Scan QR Kamera
+
+      <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-widest text-emerald-400/90 font-semibold">Operasional (PIN Admin)</div>
+      <button onclick="showTab('scan', 'ADMIN')" id="btn-scan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-qrcode w-5 text-center"></i> Scan QR Kamera
       </button>
-      <button onclick="showTab('manual', true)" id="btn-manual" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-pen-to-square w-5"></i> Input Manual
+      <button onclick="showTab('manual', 'ADMIN')" id="btn-manual" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-pen-to-square w-5 text-center"></i> Input Manual
       </button>
-      <button onclick="showTab('asatidz', true)" id="btn-asatidz" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-users w-5"></i> Data & QR Asatidz
+      <button onclick="showTab('asatidz', 'ADMIN')" id="btn-asatidz" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-users w-5 text-center"></i> Data & QR Asatidz
       </button>
-      <button onclick="showTab('verifikasi', true)" id="btn-verifikasi" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-check-double w-5"></i> Verifikasi Izin
+      <button onclick="showTab('verifikasi', 'ADMIN')" id="btn-verifikasi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-check-double w-5 text-center"></i> Verifikasi Izin
       </button>
-      <button onclick="showTab('pengaturan', true)" id="btn-pengaturan" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
-        <i class="fa-solid fa-gear w-5"></i> Pengaturan
+
+      <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold">Super Admin</div>
+      <button onclick="showTab('pengaturan', 'SUPER_ADMIN')" id="btn-pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-shield-halved w-5 text-center text-amber-300"></i> Pengaturan Super Admin
       </button>
     </nav>
 
-    <div class="p-4 border-t border-emerald-800 text-xs flex items-center justify-between">
-      <span id="adminStatusBadge" class="px-2 py-1 rounded bg-emerald-800 text-emerald-200"><i class="fa-solid fa-lock mr-1"></i>Mode Tamu</span>
-      <button onclick="toggleAdminAuth()" id="adminAuthBtn" class="text-emerald-300 hover:text-white underline font-medium">Login PIN</button>
+    <!-- Footer Role -->
+    <div class="p-4 border-t border-emerald-800/80 bg-emerald-950/60 space-y-2.5">
+      <div class="flex items-center justify-between text-xs">
+        <span id="roleStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium">
+          <i class="fa-solid fa-lock mr-1"></i>Tamu
+        </span>
+        <button onclick="toggleAuth()" id="authActionBtn" class="text-emerald-300 hover:text-white underline font-semibold">
+          Login PIN
+        </button>
+      </div>
+      <div id="jamResmiMini" class="text-[11px] text-emerald-300/80 leading-relaxed">
+        Memuat jam resmi...
+      </div>
     </div>
   </aside>
 
   <!-- KONTEN UTAMA -->
-  <main class="flex-1 p-4 md:p-6 overflow-y-auto">
-    <!-- Loading Bar -->
-    <div id="loadingBanner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2.5 rounded-lg text-sm flex items-center gap-2">
+  <main class="flex-1 p-4 md:p-7 overflow-y-auto">
+    <div id="loadingBanner" class="hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
       <i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke Google Sheets...
     </div>
 
-    <!-- TAB 1: DASHBOARD & REKAP -->
+    <!-- TAB 1: DASHBOARD -->
     <section id="tab-dashboard" class="tab-content space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-slate-800">Rekap Absensi Asatidz</h2>
-          <p class="text-sm text-slate-500">Data real-time dari Google Sheets (<span id="todayLabelWIB">-</span>)</p>
+          <p class="text-sm text-slate-500">Data real-time WIB (<span id="todayLabelWIB">-</span>)</p>
         </div>
-        <button onclick="loadData()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-fit">
+        <button onclick="loadData()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 w-fit shadow-sm">
           <i class="fa-solid fa-rotate"></i> Refresh Data
         </button>
       </div>
 
-      <!-- Statistik Ringkasan -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
           <p class="text-xs text-slate-500 font-medium">Total Asatidz</p>
-          <p class="text-2xl font-bold text-emerald-700" id="statTotalAsatidz">0</p>
+          <p class="text-2xl font-bold text-emerald-700 mt-1" id="statTotalAsatidz">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
           <p class="text-xs text-slate-500 font-medium">Hadir Hari Ini</p>
-          <p class="text-2xl font-bold text-blue-600" id="statHadirHariIni">0</p>
+          <p class="text-2xl font-bold text-blue-600 mt-1" id="statHadirHariIni">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
           <p class="text-xs text-slate-500 font-medium">Terlambat Hari Ini</p>
-          <p class="text-2xl font-bold text-amber-600" id="statTerlambat">0</p>
+          <p class="text-2xl font-bold text-amber-600 mt-1" id="statTerlambat">0</p>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
           <p class="text-xs text-slate-500 font-medium">Izin Menunggu ACC</p>
-          <p class="text-2xl font-bold text-rose-600" id="statIzinPending">0</p>
+          <p class="text-2xl font-bold text-rose-600 mt-1" id="statIzinPending">0</p>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="font-semibold text-slate-700">Riwayat Absensi Terbaru</h3>
-          <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+          <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
             <option value="ALL">Semua Kategori</option>
             <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
             <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
@@ -122,7 +163,7 @@
                 <th class="px-4 py-3">Jam</th>
                 <th class="px-4 py-3">Nama Asatidz</th>
                 <th class="px-4 py-3">Kategori</th>
-                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Status & Keterlambatan</th>
                 <th class="px-4 py-3">Metode</th>
               </tr>
             </thead>
@@ -132,15 +173,15 @@
       </div>
     </section>
 
-    <!-- TAB 2: FORM PERIZINAN (PUBLIK TANPA PIN) -->
+    <!-- TAB 2: PERIZINAN -->
     <section id="tab-izin" class="tab-content hidden max-w-xl">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
         <h2 class="text-xl font-bold text-slate-800 mb-1">Formulir Pengajuan Izin</h2>
-        <p class="text-sm text-slate-500 mb-5">Asatidz dapat mengajukan izin di sini. Persetujuan (ACC) hanya dilakukan oleh Admin pemilik PIN.</p>
+        <p class="text-sm text-slate-500 mb-5">Asatidz mengajukan izin di sini; persetujuan (ACC) hanya oleh Admin pemilik PIN.</p>
         <form onsubmit="submitIzin(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-medium mb-1">Kategori</label>
-            <select id="izinKategori" onchange="populateIzinNames()" required class="w-full border rounded-lg px-3 py-2 text-sm">
+            <select id="izinKategori" onchange="populateIzinNames()" required class="w-full border rounded-xl px-3 py-2 text-sm">
               <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
               <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
               <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
@@ -148,16 +189,16 @@
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Nama Asatidz</label>
-            <select id="izinNama" required class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+            <select id="izinNama" required class="w-full border rounded-xl px-3 py-2 text-sm"></select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-sm font-medium mb-1">Tanggal Izin</label>
-              <input type="date" id="izinTanggal" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="date" id="izinTanggal" required class="w-full border rounded-xl px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">Jenis</label>
-              <select id="izinJenis" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <select id="izinJenis" class="w-full border rounded-xl px-3 py-2 text-sm">
                 <option value="IZIN">IZIN</option>
                 <option value="SAKIT">SAKIT</option>
                 <option value="DINAS LUAR">DINAS LUAR</option>
@@ -166,26 +207,26 @@
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Alasan Lengkap</label>
-            <textarea id="izinAlasan" rows="3" required placeholder="Tuliskan alasan izin..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            <textarea id="izinAlasan" rows="3" required placeholder="Tuliskan alasan izin..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">
             <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan Izin
           </button>
         </form>
       </div>
     </section>
 
-    <!-- TAB 3: SCAN QR KAMERA HP (ADMIN ONLY) -->
+    <!-- TAB 3: SCAN QR -->
     <section id="tab-scan" class="tab-content hidden max-w-lg mx-auto">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 text-center space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-center space-y-4">
         <h2 class="text-xl font-bold text-slate-800">Scan QR Absensi Asatidz</h2>
-        <p class="text-sm text-slate-500">Arahkan kamera HP ke Kartu QR Asatidz untuk mencatat hari, jam hadir, dan status otomatis.</p>
+        <p class="text-sm text-slate-500">Arahkan kamera HP ke Kartu QR Asatidz. Keterlambatan dihitung otomatis dari jam resmi + toleransi.</p>
         <div id="reader" class="w-full bg-slate-900 rounded-xl overflow-hidden min-h-[260px]"></div>
         <div class="flex justify-center gap-3">
-          <button onclick="startScanner()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          <button onclick="startScanner()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-medium">
             <i class="fa-solid fa-camera mr-1"></i> Mulai Kamera
           </button>
-          <button onclick="stopScanner()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          <button onclick="stopScanner()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
             <i class="fa-solid fa-stop mr-1"></i> Berhenti
           </button>
         </div>
@@ -193,53 +234,59 @@
       </div>
     </section>
 
-    <!-- TAB 4: INPUT ABSENSI MANUAL (ADMIN ONLY) -->
+    <!-- TAB 4: INPUT MANUAL -->
     <section id="tab-manual" class="tab-content hidden max-w-xl">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
         <h2 class="text-xl font-bold text-slate-800 mb-4">Input Absensi Manual</h2>
         <form onsubmit="submitManual(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-medium mb-1">Pilih Asatidz</label>
-            <select id="manualAsatidz" required class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+            <select id="manualAsatidz" required class="w-full border rounded-xl px-3 py-2 text-sm"></select>
           </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Status Kehadiran</label>
-            <select id="manualStatus" class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="HADIR">HADIR</option>
-              <option value="TERLAMBAT">TERLAMBAT</option>
-              <option value="IZIN">IZIN</option>
-              <option value="SAKIT">SAKIT</option>
-              <option value="ALPA">ALPA</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Status Kehadiran</label>
+              <select id="manualStatus" onchange="toggleManualLateInput()" class="w-full border rounded-xl px-3 py-2 text-sm">
+                <option value="HADIR">HADIR</option>
+                <option value="TERLAMBAT">TERLAMBAT</option>
+                <option value="IZIN">IZIN</option>
+                <option value="SAKIT">SAKIT</option>
+                <option value="ALPA">ALPA</option>
+              </select>
+            </div>
+            <div id="manualLateWrap" class="hidden">
+              <label class="block text-sm font-medium mb-1">Menit Terlambat (Opsional)</label>
+              <input type="number" min="0" id="manualMenit" placeholder="0 = hitung otomatis" class="w-full border rounded-xl px-3 py-2 text-sm" />
+            </div>
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Keterangan (Opsional)</label>
-            <input type="text" id="manualKet" placeholder="Catatan tambahan..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="manualKet" placeholder="Catatan tambahan..." class="w-full border rounded-xl px-3 py-2 text-sm" />
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">Simpan Absensi</button>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">Simpan Absensi</button>
         </form>
       </div>
     </section>
 
-    <!-- TAB 5: DATA & KODE QR ASATIDZ (ADMIN ONLY) -->
+    <!-- TAB 5: DATA & QR -->
     <section id="tab-asatidz" class="tab-content hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <h2 class="text-lg font-bold text-slate-800 mb-3">Tambah Asatidz Baru</h2>
         <form onsubmit="addAsatidz(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input type="text" id="newNama" required placeholder="Nama Lengkap" class="border rounded-lg px-3 py-2 text-sm" />
-          <select id="newKategori" class="border rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="newNama" required placeholder="Nama Lengkap" class="border rounded-xl px-3 py-2 text-sm" />
+          <select id="newKategori" class="border rounded-xl px-3 py-2 text-sm">
             <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
             <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
             <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
           </select>
-          <input type="text" id="newWa" placeholder="No WA (628...)" class="border rounded-lg px-3 py-2 text-sm" />
-          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 rounded-lg text-sm">
+          <input type="text" id="newWa" placeholder="No WA (628...)" class="border rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 rounded-xl text-sm">
             <i class="fa-solid fa-plus mr-1"></i> Tambah
           </button>
         </form>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 border-b border-slate-200">
           <h3 class="font-semibold text-slate-700">Daftar Asatidz & Kartu QR</h3>
         </div>
@@ -260,12 +307,12 @@
       </div>
     </section>
 
-    <!-- TAB 6: VERIFIKASI PERIZINAN (ADMIN ONLY) -->
+    <!-- TAB 6: VERIFIKASI IZIN -->
     <section id="tab-verifikasi" class="tab-content hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 border-b border-slate-200">
           <h2 class="text-lg font-bold text-slate-800">Verifikasi Pengajuan Izin</h2>
-          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin yang dapat menyetujui atau menolak izin.</p>
+          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin / Super Admin yang dapat menyetujui atau menolak izin.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -284,60 +331,145 @@
       </div>
     </section>
 
-    <!-- TAB 7: PENGATURAN (ADMIN ONLY) -->
-    <section id="tab-pengaturan" class="tab-content hidden max-w-xl">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-bold text-slate-800 mb-4">Pengaturan Sistem & Jam Masuk</h2>
-        <form onsubmit="saveSettings(event)" class="space-y-4">
+    <!-- TAB 7: PENGATURAN SUPER ADMIN -->
+    <section id="tab-pengaturan" class="tab-content hidden max-w-2xl">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
-            <label class="block text-sm font-medium mb-1">Nama Lembaga</label>
-            <input type="text" id="setNamaLembaga" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <h2 class="text-xl font-bold text-slate-800">Pengaturan Super Admin</h2>
+            <p class="text-sm text-slate-500">Kelola identitas pesantren, logo, jam resmi, toleransi keterlambatan, dan PIN.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium mb-1">Batas Binnadzhor Subuh</label>
-              <input type="time" id="setJamBinnadzhor" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">SUPER ADMIN</span>
+        </div>
+
+        <form onsubmit="saveSettings(event)" class="space-y-5">
+          <!-- Identitas & Logo Pesantren -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Identitas & Logo Pesantren</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">Nama Pesantren / Lembaga</label>
+                <input type="text" id="setNamaLembaga" required class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Subtitle Unit</label>
+                <input type="text" id="setSubtitleLembaga" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Batas Amtsilati</label>
-              <input type="time" id="setJamAmtsilati" class="w-full border rounded-lg px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Batas ITQ</label>
-              <input type="time" id="setJamITQ" class="w-full border rounded-lg px-3 py-2 text-sm" />
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="w-16 h-16 rounded-xl bg-white border flex items-center justify-center overflow-hidden flex-shrink-0">
+                <img id="previewLogoImg" alt="Preview Logo" class="w-full h-full object-contain hidden" />
+                <i id="previewLogoIcon" class="fa-solid fa-mosque text-2xl text-emerald-700"></i>
+              </div>
+              <div class="flex-1 space-y-2 w-full">
+                <div class="flex flex-wrap gap-2">
+                  <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
+                    <i class="fa-solid fa-upload mr-1"></i> Upload Logo (Otomatis Kompres)
+                    <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="clearLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium">
+                    Hapus Logo
+                  </button>
+                </div>
+                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS (opsional)" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              </div>
             </div>
           </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Ganti PIN Admin (Kosongkan jika tidak diubah)</label>
-            <input type="password" id="setNewPin" placeholder="PIN Baru" class="w-full border rounded-lg px-3 py-2 text-sm" />
+
+          <!-- Jam Resmi & Toleransi Keterlambatan -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Jam Masuk Resmi & Toleransi Keterlambatan</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                <div class="text-xs font-bold text-emerald-800">1. Binnadzhor Subuh</div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
+                  <input type="time" id="setJamBinnadzhor" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
+                  <input type="number" min="0" id="setTolBinnadzhor" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                <div class="text-xs font-bold text-emerald-800">2. Amtsilati</div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
+                  <input type="time" id="setJamAmtsilati" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
+                  <input type="number" min="0" id="setTolAmtsilati" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                <div class="text-xs font-bold text-emerald-800">3. ITQ</div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
+                  <input type="time" id="setJamITQ" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
+                  <input type="number" min="0" id="setTolITQ" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
+                </div>
+              </div>
+            </div>
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">Simpan Pengaturan</button>
+
+          <!-- Keamanan PIN & Batas Rekap -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Keamanan PIN & Rekap</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">PIN Admin Baru</label>
+                <input type="password" id="setNewAdminPin" placeholder="Kosongkan jika tetap" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">PIN Super Admin Baru</label>
+                <input type="password" id="setNewSuperPin" placeholder="Kosongkan jika tetap" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Batas Baris Tabel</label>
+                <input type="number" min="20" max="1000" id="setBatasRekap" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl shadow">
+            <i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Pengaturan Super Admin
+          </button>
         </form>
       </div>
     </section>
   </main>
 
-  <!-- MODAL QR CODE -->
+  <!-- MODAL QR -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
       <h3 class="font-bold text-lg text-slate-800" id="qrModalName">Nama Asatidz</h3>
       <p class="text-xs text-slate-500" id="qrModalMeta">Kategori • ID</p>
       <div id="qrContainer" class="flex justify-center p-3 bg-white border rounded-xl"></div>
-      <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="w-full bg-slate-800 text-white py-2 rounded-lg text-sm font-medium">Tutup</button>
+      <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="w-full bg-slate-800 text-white py-2 rounded-xl text-sm font-medium">Tutup</button>
     </div>
   </div>
 
-  <!-- MODAL PIN ADMIN -->
+  <!-- MODAL PIN -->
   <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
       <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-lock"></i>
+        <i class="fa-solid fa-shield-halved"></i>
       </div>
-      <h3 class="font-bold text-lg text-slate-800">Masukkan PIN Admin</h3>
-      <input type="password" id="inputPinField" placeholder="PIN (default: 123456)" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest" />
+      <div>
+        <h3 class="font-bold text-lg text-slate-800" id="pinModalTitle">Masukkan PIN</h3>
+        <p class="text-xs text-slate-500" id="pinModalDesc">Admin: 123456 • Super Admin: 999888</p>
+      </div>
+      <input type="password" id="inputPinField" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest" />
       <div class="flex gap-2">
-        <button onclick="closePinModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg text-sm font-medium">Batal</button>
-        <button onclick="submitPinLogin()" class="flex-1 bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium">Masuk</button>
+        <button onclick="closePinModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-xl text-sm font-medium">Batal</button>
+        <button onclick="submitPinLogin()" class="flex-1 bg-emerald-700 text-white py-2 rounded-xl text-sm font-medium">Masuk</button>
       </div>
     </div>
   </div>
@@ -347,17 +479,22 @@
     const TIMEZONE = "Asia/Jakarta";
 
     let STATE = { asatidz: [], absensi: [], perizinan: [], settings: {} };
-    let ADMIN_PIN = sessionStorage.getItem("admin_pin") || "";
-    let pendingTab = null;
+    let AUTH = {
+      pin: sessionStorage.getItem("auth_pin") || "",
+      role: sessionStorage.getItem("auth_role") || "" // "" | "ADMIN" | "SUPER_ADMIN"
+    };
+    let pendingAuth = null; // { tab, requiredRole }
     let html5QrCode = null;
     let isScanning = false;
 
+    function toggleSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("-translate-x-full", !open);
+      document.getElementById("sidebarBackdrop").classList.toggle("hidden", !open);
+    }
+
     function getTodayWIB() {
       return new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
+        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
       }).format(new Date());
     }
 
@@ -370,11 +507,7 @@
         : new Date(clean);
       if (Number.isNaN(dateObj.getTime())) return clean;
       return new Intl.DateTimeFormat("id-ID", {
-        timeZone: TIMEZONE,
-        weekday: "long",
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
+        timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "short", year: "numeric"
       }).format(dateObj);
     }
 
@@ -385,15 +518,12 @@
       const d = new Date(str);
       if (Number.isNaN(d.getTime())) return str;
       return new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
+        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
       }).format(d);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      updateAdminUI();
+      updateAuthUI();
       const todayWIB = getTodayWIB();
       document.getElementById("izinTanggal").value = todayWIB;
       document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
@@ -425,22 +555,55 @@
     async function postAPI(payload) {
       showLoading(true);
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
         return await res.json();
       } finally {
         showLoading(false);
       }
     }
 
+    function applyBranding(s) {
+      const nama = s.NAMA_LEMBAGA || "E-ABSENSI ASATIDZ";
+      const sub = s.SUBTITLE_LEMBAGA || "Binnadzhor • Amtsilati • ITQ";
+      document.getElementById("namaLembagaSidebar").textContent = nama;
+      document.getElementById("mobileNamaLembaga").textContent = nama;
+      document.getElementById("subtitleLembagaSidebar").textContent = sub;
+
+      const logo = (s.LOGO_URL || "").trim();
+      ["sidebarLogoImg", "mobileLogoImg", "previewLogoImg"].forEach(id => {
+        const img = document.getElementById(id);
+        if (logo) {
+          img.src = logo;
+          img.classList.remove("hidden");
+        } else {
+          img.removeAttribute("src");
+          img.classList.add("hidden");
+        }
+      });
+      ["sidebarLogoIcon", "mobileLogoIcon", "previewLogoIcon"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", Boolean(logo));
+      });
+
+      document.getElementById("jamResmiMini").innerHTML =
+        `Binnadzhor: <b>${s.JAM_MASUK_BINNADZHOR || "04:45"}</b> (+${s.TOLERANSI_BINNADZHOR || 0}m)<br>` +
+        `Amtsilati: <b>${s.JAM_MASUK_AMTSILATI || "15:30"}</b> (+${s.TOLERANSI_AMTSILATI || 0}m)<br>` +
+        `ITQ: <b>${s.JAM_MASUK_ITQ || "19:30"}</b> (+${s.TOLERANSI_ITQ || 0}m)`;
+    }
+
     function renderAll() {
-      document.getElementById("namaLembagaSidebar").textContent = STATE.settings.NAMA_LEMBAGA || "E-ABSENSI ASATIDZ";
-      document.getElementById("setNamaLembaga").value = STATE.settings.NAMA_LEMBAGA || "";
-      document.getElementById("setJamBinnadzhor").value = STATE.settings.JAM_MASUK_BINNADZHOR || "04:45";
-      document.getElementById("setJamAmtsilati").value = STATE.settings.JAM_MASUK_AMTSILATI || "15:30";
-      document.getElementById("setJamITQ").value = STATE.settings.JAM_MASUK_ITQ || "19:30";
+      const s = STATE.settings || {};
+      applyBranding(s);
+
+      document.getElementById("setNamaLembaga").value = s.NAMA_LEMBAGA || "";
+      document.getElementById("setSubtitleLembaga").value = s.SUBTITLE_LEMBAGA || "";
+      document.getElementById("setLogoUrl").value = s.LOGO_URL || "";
+      document.getElementById("setJamBinnadzhor").value = s.JAM_MASUK_BINNADZHOR || "04:45";
+      document.getElementById("setTolBinnadzhor").value = s.TOLERANSI_BINNADZHOR ?? "10";
+      document.getElementById("setJamAmtsilati").value = s.JAM_MASUK_AMTSILATI || "15:30";
+      document.getElementById("setTolAmtsilati").value = s.TOLERANSI_AMTSILATI ?? "10";
+      document.getElementById("setJamITQ").value = s.JAM_MASUK_ITQ || "19:30";
+      document.getElementById("setTolITQ").value = s.TOLERANSI_ITQ ?? "10";
+      document.getElementById("setBatasRekap").value = s.BATAS_REKAP_TABEL || "150";
 
       renderDashboard();
       populateIzinNames();
@@ -452,8 +615,8 @@
     function renderDashboard() {
       const todayWIB = getTodayWIB();
       document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
-
       const filterKat = document.getElementById("filterKategoriDashboard").value;
+      const limit = Math.max(20, Number(STATE.settings?.BATAS_REKAP_TABEL || 150));
 
       document.getElementById("statTotalAsatidz").textContent = STATE.asatidz.length;
       document.getElementById("statHadirHariIni").textContent = STATE.absensi.filter(
@@ -472,21 +635,23 @@
         tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada data absensi.</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.slice(0, 100).map(a => {
+      tbody.innerHTML = filtered.slice(0, limit).map(a => {
+        const isLate = a.STATUS === "TERLAMBAT";
         const badgeColor = a.STATUS === "HADIR" ? "bg-emerald-100 text-emerald-700"
-                         : a.STATUS === "TERLAMBAT" ? "bg-amber-100 text-amber-700"
+                         : isLate ? "bg-amber-100 text-amber-800"
                          : "bg-slate-100 text-slate-700";
+        const menit = Number(a.MENIT_TERLAMBAT || 0);
+        const statusText = (isLate && menit > 0) ? `TERLAMBAT (${menit} mnt)` : a.STATUS;
         const tglIndo = formatTanggalIndo(a.TANGGAL);
         const labelHariTgl = (a.HARI && !tglIndo.toLowerCase().includes(String(a.HARI).toLowerCase()))
-          ? `${a.HARI}, ${tglIndo}`
-          : tglIndo;
+          ? `${a.HARI}, ${tglIndo}` : tglIndo;
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium">${labelHariTgl}</td>
             <td class="px-4 py-3 font-mono text-xs">${a.JAM}</td>
             <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
             <td class="px-4 py-3 text-xs text-slate-500">${a.KATEGORI}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${a.STATUS}</span></td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${statusText}</span></td>
             <td class="px-4 py-3 text-xs">${a.METODE}</td>
           </tr>`;
       }).join("");
@@ -502,6 +667,11 @@
     function populateManualSelect() {
       const sel = document.getElementById("manualAsatidz");
       sel.innerHTML = STATE.asatidz.map(a => `<option value="${a.ID}">${a.NAMA} — ${a.KATEGORI}</option>`).join("");
+    }
+
+    function toggleManualLateInput() {
+      const isLate = document.getElementById("manualStatus").value === "TERLAMBAT";
+      document.getElementById("manualLateWrap").classList.toggle("hidden", !isLate);
     }
 
     function renderAsatidzTable() {
@@ -547,11 +717,21 @@
     }
 
     // ==========================================
-    // NAVIGASI & KEAMANAN PIN
+    // AUTH & NAVIGASI
     // ==========================================
-    function showTab(tabName, requireAdmin = false) {
-      if (requireAdmin && !ADMIN_PIN) {
-        pendingTab = tabName;
+    function hasRole(requiredRole) {
+      if (!requiredRole) return true;
+      if (requiredRole === "ADMIN") return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN";
+      if (requiredRole === "SUPER_ADMIN") return AUTH.role === "SUPER_ADMIN";
+      return false;
+    }
+
+    function showTab(tabName, requiredRole = null) {
+      toggleSidebar(false);
+      if (!hasRole(requiredRole)) {
+        pendingAuth = { tab: tabName, requiredRole };
+        document.getElementById("pinModalTitle").textContent =
+          requiredRole === "SUPER_ADMIN" ? "Login Super Admin" : "Login Admin";
         document.getElementById("pinModal").classList.remove("hidden");
         document.getElementById("inputPinField").focus();
         return;
@@ -563,29 +743,36 @@
       document.getElementById("btn-" + tabName).classList.add("nav-active");
     }
 
-    function updateAdminUI() {
-      const badge = document.getElementById("adminStatusBadge");
-      const btn = document.getElementById("adminAuthBtn");
-      if (ADMIN_PIN) {
-        badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i>Mode Admin`;
-        badge.className = "px-2 py-1 rounded bg-emerald-600 text-white font-semibold";
+    function updateAuthUI() {
+      const badge = document.getElementById("roleStatusBadge");
+      const btn = document.getElementById("authActionBtn");
+      if (AUTH.role === "SUPER_ADMIN") {
+        badge.innerHTML = `<i class="fa-solid fa-crown mr-1"></i>Super Admin`;
+        badge.className = "px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-bold";
+        btn.textContent = "Logout";
+      } else if (AUTH.role === "ADMIN") {
+        badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i>Admin`;
+        badge.className = "px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold";
         btn.textContent = "Logout";
       } else {
-        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Mode Tamu`;
-        badge.className = "px-2 py-1 rounded bg-emerald-800 text-emerald-200";
+        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Tamu`;
+        badge.className = "px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium";
         btn.textContent = "Login PIN";
       }
     }
 
-    function toggleAdminAuth() {
-      if (ADMIN_PIN) {
-        ADMIN_PIN = "";
-        sessionStorage.removeItem("admin_pin");
-        updateAdminUI();
+    function toggleAuth() {
+      if (AUTH.role) {
+        AUTH = { pin: "", role: "" };
+        sessionStorage.removeItem("auth_pin");
+        sessionStorage.removeItem("auth_role");
+        updateAuthUI();
         showTab("dashboard");
       } else {
-        pendingTab = "dashboard";
+        pendingAuth = { tab: "dashboard", requiredRole: "ADMIN" };
+        document.getElementById("pinModalTitle").textContent = "Masukkan PIN";
         document.getElementById("pinModal").classList.remove("hidden");
+        document.getElementById("inputPinField").focus();
       }
     }
 
@@ -599,26 +786,82 @@
       if (!pin) return;
       const res = await postAPI({ action: "verifyPin", pin });
       if (res.status === "ok" && res.valid) {
-        ADMIN_PIN = pin;
-        sessionStorage.setItem("admin_pin", pin);
-        updateAdminUI();
+        AUTH = { pin, role: res.role };
+        sessionStorage.setItem("auth_pin", pin);
+        sessionStorage.setItem("auth_role", res.role);
+        updateAuthUI();
         closePinModal();
-        if (pendingTab) showTab(pendingTab, true);
+
+        if (pendingAuth) {
+          const { tab, requiredRole } = pendingAuth;
+          pendingAuth = null;
+          if (hasRole(requiredRole)) {
+            showTab(tab);
+          } else {
+            alert("Akun ini berstatus ADMIN. Untuk membuka Pengaturan Super Admin, gunakan PIN Super Admin.");
+          }
+        }
       } else {
-        alert("PIN Admin Salah!");
+        alert("PIN Salah!");
       }
     }
 
     // ==========================================
-    // AKSI FORM & SCANNER KAMERA
+    // UPLOAD & KOMPRES LOGO PESANTREN
+    // ==========================================
+    function handleLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 256;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/png", 0.85);
+          document.getElementById("setLogoUrl").value = dataUrl;
+          syncLogoPreview();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() {
+      document.getElementById("logoFileInput").value = "";
+      document.getElementById("setLogoUrl").value = "";
+      syncLogoPreview();
+    }
+
+    function syncLogoPreview() {
+      const url = document.getElementById("setLogoUrl").value.trim();
+      const img = document.getElementById("previewLogoImg");
+      const icon = document.getElementById("previewLogoIcon");
+      if (url) {
+        img.src = url;
+        img.classList.remove("hidden");
+        icon.classList.add("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        icon.classList.remove("hidden");
+      }
+    }
+
+    // ==========================================
+    // AKSI FORM & SCANNER
     // ==========================================
     async function submitIzin(e) {
       e.preventDefault();
       const [id_asatidz, nama] = document.getElementById("izinNama").value.split("|");
       const res = await postAPI({
         action: "submitIzin",
-        id_asatidz,
-        nama,
+        id_asatidz, nama,
         kategori: document.getElementById("izinKategori").value,
         tanggal_izin: document.getElementById("izinTanggal").value,
         jenis_izin: document.getElementById("izinJenis").value,
@@ -633,17 +876,21 @@
 
     async function submitManual(e) {
       e.preventDefault();
+      const status = document.getElementById("manualStatus").value;
+      const menit = Number(document.getElementById("manualMenit").value || 0);
       const res = await postAPI({
         action: "recordAbsensi",
-        pin: ADMIN_PIN,
+        pin: AUTH.pin,
         id_asatidz: document.getElementById("manualAsatidz").value,
-        status: document.getElementById("manualStatus").value,
+        status,
+        menit_terlambat: status === "TERLAMBAT" ? menit : 0,
         metode: "MANUAL",
         keterangan: document.getElementById("manualKet").value
       });
       alert(res.message);
       if (res.status === "ok") {
         document.getElementById("manualKet").value = "";
+        document.getElementById("manualMenit").value = "";
         loadData();
       }
     }
@@ -652,7 +899,7 @@
       e.preventDefault();
       const res = await postAPI({
         action: "addAsatidz",
-        pin: ADMIN_PIN,
+        pin: AUTH.pin,
         nama: document.getElementById("newNama").value,
         kategori: document.getElementById("newKategori").value,
         no_wa: document.getElementById("newWa").value
@@ -666,7 +913,7 @@
     }
 
     async function verifikasiIzin(id_izin, status_verifikasi) {
-      const res = await postAPI({ action: "verifikasiIzin", pin: ADMIN_PIN, id_izin, status_verifikasi });
+      const res = await postAPI({ action: "verifikasiIzin", pin: AUTH.pin, id_izin, status_verifikasi });
       alert(res.message);
       if (res.status === "ok") loadData();
     }
@@ -675,21 +922,31 @@
       e.preventDefault();
       const settings = {
         NAMA_LEMBAGA: document.getElementById("setNamaLembaga").value,
+        SUBTITLE_LEMBAGA: document.getElementById("setSubtitleLembaga").value,
+        LOGO_URL: document.getElementById("setLogoUrl").value,
         JAM_MASUK_BINNADZHOR: document.getElementById("setJamBinnadzhor").value,
+        TOLERANSI_BINNADZHOR: document.getElementById("setTolBinnadzhor").value,
         JAM_MASUK_AMTSILATI: document.getElementById("setJamAmtsilati").value,
-        JAM_MASUK_ITQ: document.getElementById("setJamITQ").value
+        TOLERANSI_AMTSILATI: document.getElementById("setTolAmtsilati").value,
+        JAM_MASUK_ITQ: document.getElementById("setJamITQ").value,
+        TOLERANSI_ITQ: document.getElementById("setTolITQ").value,
+        BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value
       };
-      const newPin = document.getElementById("setNewPin").value.trim();
-      if (newPin) settings.ADMIN_PIN = newPin;
 
-      const res = await postAPI({ action: "updateSettings", pin: ADMIN_PIN, settings });
+      const newAdminPin = document.getElementById("setNewAdminPin").value.trim();
+      const newSuperPin = document.getElementById("setNewSuperPin").value.trim();
+      if (newAdminPin) settings.ADMIN_PIN = newAdminPin;
+      if (newSuperPin) settings.SUPER_ADMIN_PIN = newSuperPin;
+
+      const res = await postAPI({ action: "updateSettings", pin: AUTH.pin, settings });
       alert(res.message);
       if (res.status === "ok") {
-        if (newPin) {
-          ADMIN_PIN = newPin;
-          sessionStorage.setItem("admin_pin", newPin);
+        if (newSuperPin) {
+          AUTH.pin = newSuperPin;
+          sessionStorage.setItem("auth_pin", newSuperPin);
         }
-        document.getElementById("setNewPin").value = "";
+        document.getElementById("setNewAdminPin").value = "";
+        document.getElementById("setNewSuperPin").value = "";
         loadData();
       }
     }
@@ -717,20 +974,23 @@
 
           const res = await postAPI({
             action: "recordAbsensi",
-            pin: ADMIN_PIN,
+            pin: AUTH.pin,
             id_asatidz: decodedText,
             metode: "SCAN_QR"
           });
 
           if (res.status === "ok") {
             const d = res.detail;
+            const lateInfo = d.status === "TERLAMBAT"
+              ? `TERLAMBAT (${d.menit_terlambat} menit — resmi ${d.jam_resmi}, toleransi ${d.toleransi} mnt)`
+              : "HADIR (Tepat Waktu)";
             box.className = "p-4 rounded-xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
             box.innerHTML = `
               <div class="font-bold text-base mb-1"><i class="fa-solid fa-circle-check mr-1"></i> Absensi Berhasil!</div>
               <div><b>Nama:</b> ${d.nama}</div>
               <div><b>Kategori:</b> ${d.kategori}</div>
               <div><b>Waktu:</b> ${d.hari}, ${formatTanggalIndo(d.tanggal)} — <b>${d.jam} WIB</b></div>
-              <div><b>Status:</b> ${d.status}</div>`;
+              <div><b>Status:</b> ${lateInfo}</div>`;
             loadData();
           } else {
             box.className = "p-4 rounded-xl text-left text-sm bg-rose-50 border border-rose-200 text-rose-900";
