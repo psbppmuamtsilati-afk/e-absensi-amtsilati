@@ -372,7 +372,7 @@
                     Hapus Logo
                   </button>
                 </div>
-                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS (opsional)" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
+                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS (disarankan agar ringan)" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
               </div>
             </div>
           </div>
@@ -438,7 +438,7 @@
             </div>
           </div>
 
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl shadow">
+          <button type="submit" id="saveSettingsBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl shadow disabled:opacity-60">
             <i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Pengaturan Super Admin
           </button>
         </form>
@@ -477,19 +477,26 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxIxqxUKxaES9bvT9Q2k3zK9AMgIZ0ywpPldVPpRhN4idD9oORtBliE5t2gVARDUBz2Lw/exec";
     const TIMEZONE = "Asia/Jakarta";
+    const MAX_LOGO_CHARS = 48000;
 
     let STATE = { asatidz: [], absensi: [], perizinan: [], settings: {} };
     let AUTH = {
       pin: sessionStorage.getItem("auth_pin") || "",
-      role: sessionStorage.getItem("auth_role") || "" // "" | "ADMIN" | "SUPER_ADMIN"
+      role: sessionStorage.getItem("auth_role") || ""
     };
-    let pendingAuth = null; // { tab, requiredRole }
+    let pendingAuth = null;
     let html5QrCode = null;
     let isScanning = false;
 
     function toggleSidebar(open) {
       document.getElementById("sidebar").classList.toggle("-translate-x-full", !open);
       document.getElementById("sidebarBackdrop").classList.toggle("hidden", !open);
+    }
+
+    function normalizeTimeHHmm(raw) {
+      const m = String(raw || "").trim().match(/(\d{1,2})[:.](\d{2})/);
+      if (!m) return "00:00";
+      return `${String(Math.min(23, Number(m[1]))).padStart(2, "0")}:${String(Math.min(59, Number(m[2]))).padStart(2, "0")}`;
     }
 
     function getTodayWIB() {
@@ -538,7 +545,8 @@
       showLoading(true);
       try {
         const res = await fetch(`${API_URL}?action=getAll`);
-        const data = await res.json();
+        const text = await res.text();
+        const data = JSON.parse(text);
         if (data.status === "ok") {
           STATE = data;
           renderAll();
@@ -555,8 +563,15 @@
     async function postAPI(payload) {
       showLoading(true);
       try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-        return await res.json();
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        return { status: "error", message: "Gagal terhubung ke server: " + err.message };
       } finally {
         showLoading(false);
       }
@@ -570,24 +585,39 @@
       document.getElementById("subtitleLembagaSidebar").textContent = sub;
 
       const logo = (s.LOGO_URL || "").trim();
-      ["sidebarLogoImg", "mobileLogoImg", "previewLogoImg"].forEach(id => {
-        const img = document.getElementById(id);
-        if (logo) {
-          img.src = logo;
-          img.classList.remove("hidden");
-        } else {
+      const pairs = [
+        ["sidebarLogoImg", "sidebarLogoIcon"],
+        ["mobileLogoImg", "mobileLogoIcon"],
+        ["previewLogoImg", "previewLogoIcon"]
+      ];
+      pairs.forEach(([imgId, iconId]) => {
+        const img = document.getElementById(imgId);
+        const icon = document.getElementById(iconId);
+        if (!logo) {
           img.removeAttribute("src");
           img.classList.add("hidden");
+          icon.classList.remove("hidden");
+          return;
         }
-      });
-      ["sidebarLogoIcon", "mobileLogoIcon", "previewLogoIcon"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", Boolean(logo));
+        img.onerror = () => {
+          img.classList.add("hidden");
+          icon.classList.remove("hidden");
+        };
+        img.onload = () => {
+          img.classList.remove("hidden");
+          icon.classList.add("hidden");
+        };
+        img.src = logo;
       });
 
+      const jBin = normalizeTimeHHmm(s.JAM_MASUK_BINNADZHOR || "04:45");
+      const jAmt = normalizeTimeHHmm(s.JAM_MASUK_AMTSILATI || "15:30");
+      const jItq = normalizeTimeHHmm(s.JAM_MASUK_ITQ || "19:30");
+
       document.getElementById("jamResmiMini").innerHTML =
-        `Binnadzhor: <b>${s.JAM_MASUK_BINNADZHOR || "04:45"}</b> (+${s.TOLERANSI_BINNADZHOR || 0}m)<br>` +
-        `Amtsilati: <b>${s.JAM_MASUK_AMTSILATI || "15:30"}</b> (+${s.TOLERANSI_AMTSILATI || 0}m)<br>` +
-        `ITQ: <b>${s.JAM_MASUK_ITQ || "19:30"}</b> (+${s.TOLERANSI_ITQ || 0}m)`;
+        `Binnadzhor: <b>${jBin}</b> (+${s.TOLERANSI_BINNADZHOR || 0}m)<br>` +
+        `Amtsilati: <b>${jAmt}</b> (+${s.TOLERANSI_AMTSILATI || 0}m)<br>` +
+        `ITQ: <b>${jItq}</b> (+${s.TOLERANSI_ITQ || 0}m)`;
     }
 
     function renderAll() {
@@ -597,11 +627,11 @@
       document.getElementById("setNamaLembaga").value = s.NAMA_LEMBAGA || "";
       document.getElementById("setSubtitleLembaga").value = s.SUBTITLE_LEMBAGA || "";
       document.getElementById("setLogoUrl").value = s.LOGO_URL || "";
-      document.getElementById("setJamBinnadzhor").value = s.JAM_MASUK_BINNADZHOR || "04:45";
+      document.getElementById("setJamBinnadzhor").value = normalizeTimeHHmm(s.JAM_MASUK_BINNADZHOR || "04:45");
       document.getElementById("setTolBinnadzhor").value = s.TOLERANSI_BINNADZHOR ?? "10";
-      document.getElementById("setJamAmtsilati").value = s.JAM_MASUK_AMTSILATI || "15:30";
+      document.getElementById("setJamAmtsilati").value = normalizeTimeHHmm(s.JAM_MASUK_AMTSILATI || "15:30");
       document.getElementById("setTolAmtsilati").value = s.TOLERANSI_AMTSILATI ?? "10";
-      document.getElementById("setJamITQ").value = s.JAM_MASUK_ITQ || "19:30";
+      document.getElementById("setJamITQ").value = normalizeTimeHHmm(s.JAM_MASUK_ITQ || "19:30");
       document.getElementById("setTolITQ").value = s.TOLERANSI_ITQ ?? "10";
       document.getElementById("setBatasRekap").value = s.BATAS_REKAP_TABEL || "150";
 
@@ -705,7 +735,7 @@
             <td class="px-4 py-3 text-xs font-medium">${formatTanggalIndo(i.TANGGAL_IZIN)}</td>
             <td class="px-4 py-3"><div class="font-semibold">${i.NAMA}</div><div class="text-xs text-slate-500">${i.KATEGORI}</div></td>
             <td class="px-4 py-3 text-xs"><span class="font-semibold">${i.JENIS_IZIN}:</span> ${i.ALASAN}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badge}">${i.STATUS_VERIFIKASI}</span></td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge}">${i.STATUS_VERIFIKASI}</span></td>
             <td class="px-4 py-3 space-x-1 whitespace-nowrap">
               ${i.STATUS_VERIFIKASI === "MENUNGGU" ? `
                 <button onclick="verifikasiIzin('${i.ID_IZIN}','DISETUJUI')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs">ACC</button>
@@ -802,7 +832,7 @@
           }
         }
       } else {
-        alert("PIN Salah!");
+        alert(res.message || "PIN Salah!");
       }
     }
 
@@ -816,14 +846,31 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxSide = 256;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/png", 0.85);
+          let maxSide = 160;
+          let quality = 0.75;
+          let dataUrl = "";
+
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL("image/webp", quality);
+            if (!dataUrl.startsWith("data:image/webp")) {
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            if (dataUrl.length <= MAX_LOGO_CHARS) break;
+            maxSide = Math.round(maxSide * 0.72);
+            quality = Math.max(0.45, quality - 0.1);
+          }
+
+          if (dataUrl.length > MAX_LOGO_CHARS) {
+            alert("Logo tetap terlalu besar untuk Google Sheets. Gunakan URL gambar HTTPS.");
+            return;
+          }
           document.getElementById("setLogoUrl").value = dataUrl;
           syncLogoPreview();
         };
@@ -842,15 +889,21 @@
       const url = document.getElementById("setLogoUrl").value.trim();
       const img = document.getElementById("previewLogoImg");
       const icon = document.getElementById("previewLogoIcon");
-      if (url) {
-        img.src = url;
-        img.classList.remove("hidden");
-        icon.classList.add("hidden");
-      } else {
+      if (!url) {
         img.removeAttribute("src");
         img.classList.add("hidden");
         icon.classList.remove("hidden");
+        return;
       }
+      img.onerror = () => {
+        img.classList.add("hidden");
+        icon.classList.remove("hidden");
+      };
+      img.onload = () => {
+        img.classList.remove("hidden");
+        icon.classList.add("hidden");
+      };
+      img.src = url;
     }
 
     // ==========================================
@@ -920,34 +973,46 @@
 
     async function saveSettings(e) {
       e.preventDefault();
-      const settings = {
-        NAMA_LEMBAGA: document.getElementById("setNamaLembaga").value,
-        SUBTITLE_LEMBAGA: document.getElementById("setSubtitleLembaga").value,
-        LOGO_URL: document.getElementById("setLogoUrl").value,
-        JAM_MASUK_BINNADZHOR: document.getElementById("setJamBinnadzhor").value,
-        TOLERANSI_BINNADZHOR: document.getElementById("setTolBinnadzhor").value,
-        JAM_MASUK_AMTSILATI: document.getElementById("setJamAmtsilati").value,
-        TOLERANSI_AMTSILATI: document.getElementById("setTolAmtsilati").value,
-        JAM_MASUK_ITQ: document.getElementById("setJamITQ").value,
-        TOLERANSI_ITQ: document.getElementById("setTolITQ").value,
-        BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value
-      };
-
-      const newAdminPin = document.getElementById("setNewAdminPin").value.trim();
-      const newSuperPin = document.getElementById("setNewSuperPin").value.trim();
-      if (newAdminPin) settings.ADMIN_PIN = newAdminPin;
-      if (newSuperPin) settings.SUPER_ADMIN_PIN = newSuperPin;
-
-      const res = await postAPI({ action: "updateSettings", pin: AUTH.pin, settings });
-      alert(res.message);
-      if (res.status === "ok") {
-        if (newSuperPin) {
-          AUTH.pin = newSuperPin;
-          sessionStorage.setItem("auth_pin", newSuperPin);
+      const btn = document.getElementById("saveSettingsBtn");
+      btn.disabled = true;
+      try {
+        const logoUrl = document.getElementById("setLogoUrl").value.trim();
+        if (logoUrl.length > MAX_LOGO_CHARS) {
+          alert("Ukuran logo terlalu besar untuk sel Google Sheets. Gunakan URL gambar HTTPS.");
+          return;
         }
-        document.getElementById("setNewAdminPin").value = "";
-        document.getElementById("setNewSuperPin").value = "";
-        loadData();
+
+        const settings = {
+          NAMA_LEMBAGA: document.getElementById("setNamaLembaga").value,
+          SUBTITLE_LEMBAGA: document.getElementById("setSubtitleLembaga").value,
+          LOGO_URL: logoUrl,
+          JAM_MASUK_BINNADZHOR: normalizeTimeHHmm(document.getElementById("setJamBinnadzhor").value),
+          TOLERANSI_BINNADZHOR: document.getElementById("setTolBinnadzhor").value,
+          JAM_MASUK_AMTSILATI: normalizeTimeHHmm(document.getElementById("setJamAmtsilati").value),
+          TOLERANSI_AMTSILATI: document.getElementById("setTolAmtsilati").value,
+          JAM_MASUK_ITQ: normalizeTimeHHmm(document.getElementById("setJamITQ").value),
+          TOLERANSI_ITQ: document.getElementById("setTolITQ").value,
+          BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value
+        };
+
+        const newAdminPin = document.getElementById("setNewAdminPin").value.trim();
+        const newSuperPin = document.getElementById("setNewSuperPin").value.trim();
+        if (newAdminPin) settings.ADMIN_PIN = newAdminPin;
+        if (newSuperPin) settings.SUPER_ADMIN_PIN = newSuperPin;
+
+        const res = await postAPI({ action: "updateSettings", pin: AUTH.pin, settings });
+        alert(res.message);
+        if (res.status === "ok") {
+          if (newSuperPin) {
+            AUTH.pin = newSuperPin;
+            sessionStorage.setItem("auth_pin", newSuperPin);
+          }
+          document.getElementById("setNewAdminPin").value = "";
+          document.getElementById("setNewSuperPin").value = "";
+          await loadData();
+        }
+      } finally {
+        btn.disabled = false;
       }
     }
 
