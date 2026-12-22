@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Absensi Asatidz Terpadu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library Scan QR Kamera HP -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Library Generator Kode QR Asatidz -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .nav-active { background-color: #047857; color: #ffffff; font-weight: 600; }
+    #reader video { border-radius: 12px; width: 100% !important; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+  <!-- SIDEBAR KIRI -->
+  <aside class="w-full md:w-64 bg-emerald-900 text-emerald-50 flex-shrink-0 flex flex-col shadow-xl">
+    <div class="p-5 border-b border-emerald-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow">
+          <i class="fa-solid fa-mosque"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight" id="namaLembagaSidebar">E-ABSENSI ASATIDZ</h1>
+          <p class="text-xs text-emerald-300">Binnadzhor • Amtsilati • ITQ</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="p-3 space-y-1 flex-1 overflow-x-auto md:overflow-visible flex md:block gap-1">
+      <button onclick="showTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 whitespace-nowrap transition">
+        <i class="fa-solid fa-chart-pie w-5"></i> Dasbor & Rekap
+      </button>
+      <button onclick="showTab('izin')" id="btn-izin" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-envelope-open-text w-5"></i> Form Perizinan
+      </button>
+      <div class="hidden md:block pt-3 pb-1 px-3 text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Khusus Admin (PIN)</div>
+      <button onclick="showTab('scan', true)" id="btn-scan" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-qrcode w-5"></i> Scan QR Kamera
+      </button>
+      <button onclick="showTab('manual', true)" id="btn-manual" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-pen-to-square w-5"></i> Input Manual
+      </button>
+      <button onclick="showTab('asatidz', true)" id="btn-asatidz" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-users w-5"></i> Data & QR Asatidz
+      </button>
+      <button onclick="showTab('verifikasi', true)" id="btn-verifikasi" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-check-double w-5"></i> Verifikasi Izin
+      </button>
+      <button onclick="showTab('pengaturan', true)" id="btn-pengaturan" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm flex items-center gap-3 hover:bg-emerald-800 whitespace-nowrap transition">
+        <i class="fa-solid fa-gear w-5"></i> Pengaturan
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-emerald-800 text-xs flex items-center justify-between">
+      <span id="adminStatusBadge" class="px-2 py-1 rounded bg-emerald-800 text-emerald-200"><i class="fa-solid fa-lock mr-1"></i>Mode Tamu</span>
+      <button onclick="toggleAdminAuth()" id="adminAuthBtn" class="text-emerald-300 hover:text-white underline font-medium">Login PIN</button>
+    </div>
+  </aside>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+    <!-- Loading Bar -->
+    <div id="loadingBanner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2.5 rounded-lg text-sm flex items-center gap-2">
+      <i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke Google Sheets...
+    </div>
+
+    <!-- TAB 1: DASHBOARD & REKAP -->
+    <section id="tab-dashboard" class="tab-content space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Rekap Absensi Asatidz</h2>
+          <p class="text-sm text-slate-500">Data real-time dari Google Sheets (<span id="todayLabelWIB">-</span>)</p>
+        </div>
+        <button onclick="loadData()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 w-fit">
+          <i class="fa-solid fa-rotate"></i> Refresh Data
+        </button>
+      </div>
+
+      <!-- Statistik Ringkasan -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">Total Asatidz</p>
+          <p class="text-2xl font-bold text-emerald-700" id="statTotalAsatidz">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">Hadir Hari Ini</p>
+          <p class="text-2xl font-bold text-blue-600" id="statHadirHariIni">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">Terlambat Hari Ini</p>
+          <p class="text-2xl font-bold text-amber-600" id="statTerlambat">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">Izin Menunggu ACC</p>
+          <p class="text-2xl font-bold text-rose-600" id="statIzinPending">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-semibold text-slate-700">Riwayat Absensi Terbaru</h3>
+          <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="ALL">Semua Kategori</option>
+            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Hari & Tanggal</th>
+                <th class="px-4 py-3">Jam</th>
+                <th class="px-4 py-3">Nama Asatidz</th>
+                <th class="px-4 py-3">Kategori</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Metode</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAbsensi" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM PERIZINAN (PUBLIK TANPA PIN) -->
+    <section id="tab-izin" class="tab-content hidden max-w-xl">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-bold text-slate-800 mb-1">Formulir Pengajuan Izin</h2>
+        <p class="text-sm text-slate-500 mb-5">Asatidz dapat mengajukan izin di sini. Persetujuan (ACC) hanya dilakukan oleh Admin pemilik PIN.</p>
+        <form onsubmit="submitIzin(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Kategori</label>
+            <select id="izinKategori" onchange="populateIzinNames()" required class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Nama Asatidz</label>
+            <select id="izinNama" required class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Tanggal Izin</label>
+              <input type="date" id="izinTanggal" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Jenis</label>
+              <select id="izinJenis" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <option value="IZIN">IZIN</option>
+                <option value="SAKIT">SAKIT</option>
+                <option value="DINAS LUAR">DINAS LUAR</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Alasan Lengkap</label>
+            <textarea id="izinAlasan" rows="3" required placeholder="Tuliskan alasan izin..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">
+            <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan Izin
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: SCAN QR KAMERA HP (ADMIN ONLY) -->
+    <section id="tab-scan" class="tab-content hidden max-w-lg mx-auto">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 text-center space-y-4">
+        <h2 class="text-xl font-bold text-slate-800">Scan QR Absensi Asatidz</h2>
+        <p class="text-sm text-slate-500">Arahkan kamera HP ke Kartu QR Asatidz untuk mencatat hari, jam hadir, dan status otomatis.</p>
+        <div id="reader" class="w-full bg-slate-900 rounded-xl overflow-hidden min-h-[260px]"></div>
+        <div class="flex justify-center gap-3">
+          <button onclick="startScanner()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            <i class="fa-solid fa-camera mr-1"></i> Mulai Kamera
+          </button>
+          <button onclick="stopScanner()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+            <i class="fa-solid fa-stop mr-1"></i> Berhenti
+          </button>
+        </div>
+        <div id="scanResultBox" class="hidden p-4 rounded-xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INPUT ABSENSI MANUAL (ADMIN ONLY) -->
+    <section id="tab-manual" class="tab-content hidden max-w-xl">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-bold text-slate-800 mb-4">Input Absensi Manual</h2>
+        <form onsubmit="submitManual(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Pilih Asatidz</label>
+            <select id="manualAsatidz" required class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Status Kehadiran</label>
+            <select id="manualStatus" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="HADIR">HADIR</option>
+              <option value="TERLAMBAT">TERLAMBAT</option>
+              <option value="IZIN">IZIN</option>
+              <option value="SAKIT">SAKIT</option>
+              <option value="ALPA">ALPA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Keterangan (Opsional)</label>
+            <input type="text" id="manualKet" placeholder="Catatan tambahan..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">Simpan Absensi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA & KODE QR ASATIDZ (ADMIN ONLY) -->
+    <section id="tab-asatidz" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h2 class="text-lg font-bold text-slate-800 mb-3">Tambah Asatidz Baru</h2>
+        <form onsubmit="addAsatidz(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input type="text" id="newNama" required placeholder="Nama Lengkap" class="border rounded-lg px-3 py-2 text-sm" />
+          <select id="newKategori" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+          </select>
+          <input type="text" id="newWa" placeholder="No WA (628...)" class="border rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 rounded-lg text-sm">
+            <i class="fa-solid fa-plus mr-1"></i> Tambah
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200">
+          <h3 class="font-semibold text-slate-700">Daftar Asatidz & Kartu QR</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Nama</th>
+                <th class="px-4 py-3">Kategori</th>
+                <th class="px-4 py-3">No. WA</th>
+                <th class="px-4 py-3">Aksi QR</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAsatidz" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: VERIFIKASI PERIZINAN (ADMIN ONLY) -->
+    <section id="tab-verifikasi" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200">
+          <h2 class="text-lg font-bold text-slate-800">Verifikasi Pengajuan Izin</h2>
+          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin yang dapat menyetujui atau menolak izin.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Tanggal Izin</th>
+                <th class="px-4 py-3">Nama / Kategori</th>
+                <th class="px-4 py-3">Jenis & Alasan</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Keputusan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyIzin" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: PENGATURAN (ADMIN ONLY) -->
+    <section id="tab-pengaturan" class="tab-content hidden max-w-xl">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-bold text-slate-800 mb-4">Pengaturan Sistem & Jam Masuk</h2>
+        <form onsubmit="saveSettings(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nama Lembaga</label>
+            <input type="text" id="setNamaLembaga" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Batas Binnadzhor Subuh</label>
+              <input type="time" id="setJamBinnadzhor" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Batas Amtsilati</label>
+              <input type="time" id="setJamAmtsilati" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Batas ITQ</label>
+              <input type="time" id="setJamITQ" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Ganti PIN Admin (Kosongkan jika tidak diubah)</label>
+            <input type="password" id="setNewPin" placeholder="PIN Baru" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg">Simpan Pengaturan</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL QR CODE -->
+  <div id="qrModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+      <h3 class="font-bold text-lg text-slate-800" id="qrModalName">Nama Asatidz</h3>
+      <p class="text-xs text-slate-500" id="qrModalMeta">Kategori • ID</p>
+      <div id="qrContainer" class="flex justify-center p-3 bg-white border rounded-xl"></div>
+      <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="w-full bg-slate-800 text-white py-2 rounded-lg text-sm font-medium">Tutup</button>
+    </div>
+  </div>
+
+  <!-- MODAL PIN ADMIN -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="font-bold text-lg text-slate-800">Masukkan PIN Admin</h3>
+      <input type="password" id="inputPinField" placeholder="PIN (default: 123456)" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-center text-lg tracking-widest" />
+      <div class="flex gap-2">
+        <button onclick="closePinModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-lg text-sm font-medium">Batal</button>
+        <button onclick="submitPinLogin()" class="flex-1 bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxIxqxUKxaES9bvT9Q2k3zK9AMgIZ0ywpPldVPpRhN4idD9oORtBliE5t2gVARDUBz2Lw/exec";
+    const TIMEZONE = "Asia/Jakarta";
+
+    let STATE = { asatidz: [], absensi: [], perizinan: [], settings: {} };
+    let ADMIN_PIN = sessionStorage.getItem("admin_pin") || "";
+    let pendingTab = null;
+    let html5QrCode = null;
+    let isScanning = false;
+
+    function getTodayWIB() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIMEZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return "-";
+      const clean = String(dateStr).trim();
+      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const dateObj = match
+        ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+        : new Date(clean);
+      if (Number.isNaN(dateObj.getTime())) return clean;
+      return new Intl.DateTimeFormat("id-ID", {
+        timeZone: TIMEZONE,
+        weekday: "long",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      }).format(dateObj);
+    }
+
+    function normalizeDateKey(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (Number.isNaN(d.getTime())) return str;
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIMEZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(d);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateAdminUI();
+      const todayWIB = getTodayWIB();
+      document.getElementById("izinTanggal").value = todayWIB;
+      document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
+      loadData();
+    });
+
+    function showLoading(show) {
+      document.getElementById("loadingBanner").classList.toggle("hidden", !show);
+    }
+
+    async function loadData() {
+      showLoading(true);
+      try {
+        const res = await fetch(`${API_URL}?action=getAll`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          STATE = data;
+          renderAll();
+        } else {
+          alert("Gagal memuat data: " + data.message);
+        }
+      } catch (err) {
+        alert("Error koneksi ke Google Sheets: " + err.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    async function postAPI(payload) {
+      showLoading(true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("namaLembagaSidebar").textContent = STATE.settings.NAMA_LEMBAGA || "E-ABSENSI ASATIDZ";
+      document.getElementById("setNamaLembaga").value = STATE.settings.NAMA_LEMBAGA || "";
+      document.getElementById("setJamBinnadzhor").value = STATE.settings.JAM_MASUK_BINNADZHOR || "04:45";
+      document.getElementById("setJamAmtsilati").value = STATE.settings.JAM_MASUK_AMTSILATI || "15:30";
+      document.getElementById("setJamITQ").value = STATE.settings.JAM_MASUK_ITQ || "19:30";
+
+      renderDashboard();
+      populateIzinNames();
+      populateManualSelect();
+      renderAsatidzTable();
+      renderIzinTable();
+    }
+
+    function renderDashboard() {
+      const todayWIB = getTodayWIB();
+      document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
+
+      const filterKat = document.getElementById("filterKategoriDashboard").value;
+
+      document.getElementById("statTotalAsatidz").textContent = STATE.asatidz.length;
+      document.getElementById("statHadirHariIni").textContent = STATE.absensi.filter(
+        a => normalizeDateKey(a.TANGGAL) === todayWIB && a.STATUS === "HADIR"
+      ).length;
+      document.getElementById("statTerlambat").textContent = STATE.absensi.filter(
+        a => normalizeDateKey(a.TANGGAL) === todayWIB && a.STATUS === "TERLAMBAT"
+      ).length;
+      document.getElementById("statIzinPending").textContent = STATE.perizinan.filter(
+        i => i.STATUS_VERIFIKASI === "MENUNGGU"
+      ).length;
+
+      const filtered = STATE.absensi.filter(a => filterKat === "ALL" || a.KATEGORI === filterKat);
+      const tbody = document.getElementById("tbodyAbsensi");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada data absensi.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 100).map(a => {
+        const badgeColor = a.STATUS === "HADIR" ? "bg-emerald-100 text-emerald-700"
+                         : a.STATUS === "TERLAMBAT" ? "bg-amber-100 text-amber-700"
+                         : "bg-slate-100 text-slate-700";
+        const tglIndo = formatTanggalIndo(a.TANGGAL);
+        const labelHariTgl = (a.HARI && !tglIndo.toLowerCase().includes(String(a.HARI).toLowerCase()))
+          ? `${a.HARI}, ${tglIndo}`
+          : tglIndo;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium">${labelHariTgl}</td>
+            <td class="px-4 py-3 font-mono text-xs">${a.JAM}</td>
+            <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">${a.KATEGORI}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${a.STATUS}</span></td>
+            <td class="px-4 py-3 text-xs">${a.METODE}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function populateIzinNames() {
+      const kat = document.getElementById("izinKategori").value;
+      const sel = document.getElementById("izinNama");
+      const list = STATE.asatidz.filter(a => a.KATEGORI === kat);
+      sel.innerHTML = list.map(a => `<option value="${a.ID}|${a.NAMA}">${a.NAMA} (${a.ID})</option>`).join("");
+    }
+
+    function populateManualSelect() {
+      const sel = document.getElementById("manualAsatidz");
+      sel.innerHTML = STATE.asatidz.map(a => `<option value="${a.ID}">${a.NAMA} — ${a.KATEGORI}</option>`).join("");
+    }
+
+    function renderAsatidzTable() {
+      const tbody = document.getElementById("tbodyAsatidz");
+      tbody.innerHTML = STATE.asatidz.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs font-bold text-emerald-700">${a.ID}</td>
+          <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
+          <td class="px-4 py-3 text-xs">${a.KATEGORI}</td>
+          <td class="px-4 py-3 text-xs">${a.NO_WA || "-"}</td>
+          <td class="px-4 py-3">
+            <button onclick="showQR('${a.ID}','${a.NAMA}','${a.KATEGORI}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1 rounded-lg text-xs font-semibold">
+              <i class="fa-solid fa-qrcode mr-1"></i> Lihat QR
+            </button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function renderIzinTable() {
+      const tbody = document.getElementById("tbodyIzin");
+      if (STATE.perizinan.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Belum ada pengajuan izin.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = STATE.perizinan.map(i => {
+        const badge = i.STATUS_VERIFIKASI === "DISETUJUI" ? "bg-emerald-100 text-emerald-700"
+                    : i.STATUS_VERIFIKASI === "DITOLAK" ? "bg-rose-100 text-rose-700"
+                    : "bg-amber-100 text-amber-700";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-xs font-medium">${formatTanggalIndo(i.TANGGAL_IZIN)}</td>
+            <td class="px-4 py-3"><div class="font-semibold">${i.NAMA}</div><div class="text-xs text-slate-500">${i.KATEGORI}</div></td>
+            <td class="px-4 py-3 text-xs"><span class="font-semibold">${i.JENIS_IZIN}:</span> ${i.ALASAN}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badge}">${i.STATUS_VERIFIKASI}</span></td>
+            <td class="px-4 py-3 space-x-1 whitespace-nowrap">
+              ${i.STATUS_VERIFIKASI === "MENUNGGU" ? `
+                <button onclick="verifikasiIzin('${i.ID_IZIN}','DISETUJUI')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs">ACC</button>
+                <button onclick="verifikasiIzin('${i.ID_IZIN}','DITOLAK')" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs">Tolak</button>
+              ` : `<span class="text-xs text-slate-400">Selesai</span>`}
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    // ==========================================
+    // NAVIGASI & KEAMANAN PIN
+    // ==========================================
+    function showTab(tabName, requireAdmin = false) {
+      if (requireAdmin && !ADMIN_PIN) {
+        pendingTab = tabName;
+        document.getElementById("pinModal").classList.remove("hidden");
+        document.getElementById("inputPinField").focus();
+        return;
+      }
+      if (tabName !== "scan" && isScanning) stopScanner();
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("nav-active"));
+      document.getElementById("btn-" + tabName).classList.add("nav-active");
+    }
+
+    function updateAdminUI() {
+      const badge = document.getElementById("adminStatusBadge");
+      const btn = document.getElementById("adminAuthBtn");
+      if (ADMIN_PIN) {
+        badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i>Mode Admin`;
+        badge.className = "px-2 py-1 rounded bg-emerald-600 text-white font-semibold";
+        btn.textContent = "Logout";
+      } else {
+        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Mode Tamu`;
+        badge.className = "px-2 py-1 rounded bg-emerald-800 text-emerald-200";
+        btn.textContent = "Login PIN";
+      }
+    }
+
+    function toggleAdminAuth() {
+      if (ADMIN_PIN) {
+        ADMIN_PIN = "";
+        sessionStorage.removeItem("admin_pin");
+        updateAdminUI();
+        showTab("dashboard");
+      } else {
+        pendingTab = "dashboard";
+        document.getElementById("pinModal").classList.remove("hidden");
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.add("hidden");
+      document.getElementById("inputPinField").value = "";
+    }
+
+    async function submitPinLogin() {
+      const pin = document.getElementById("inputPinField").value.trim();
+      if (!pin) return;
+      const res = await postAPI({ action: "verifyPin", pin });
+      if (res.status === "ok" && res.valid) {
+        ADMIN_PIN = pin;
+        sessionStorage.setItem("admin_pin", pin);
+        updateAdminUI();
+        closePinModal();
+        if (pendingTab) showTab(pendingTab, true);
+      } else {
+        alert("PIN Admin Salah!");
+      }
+    }
+
+    // ==========================================
+    // AKSI FORM & SCANNER KAMERA
+    // ==========================================
+    async function submitIzin(e) {
+      e.preventDefault();
+      const [id_asatidz, nama] = document.getElementById("izinNama").value.split("|");
+      const res = await postAPI({
+        action: "submitIzin",
+        id_asatidz,
+        nama,
+        kategori: document.getElementById("izinKategori").value,
+        tanggal_izin: document.getElementById("izinTanggal").value,
+        jenis_izin: document.getElementById("izinJenis").value,
+        alasan: document.getElementById("izinAlasan").value
+      });
+      alert(res.message);
+      if (res.status === "ok") {
+        document.getElementById("izinAlasan").value = "";
+        loadData();
+      }
+    }
+
+    async function submitManual(e) {
+      e.preventDefault();
+      const res = await postAPI({
+        action: "recordAbsensi",
+        pin: ADMIN_PIN,
+        id_asatidz: document.getElementById("manualAsatidz").value,
+        status: document.getElementById("manualStatus").value,
+        metode: "MANUAL",
+        keterangan: document.getElementById("manualKet").value
+      });
+      alert(res.message);
+      if (res.status === "ok") {
+        document.getElementById("manualKet").value = "";
+        loadData();
+      }
+    }
+
+    async function addAsatidz(e) {
+      e.preventDefault();
+      const res = await postAPI({
+        action: "addAsatidz",
+        pin: ADMIN_PIN,
+        nama: document.getElementById("newNama").value,
+        kategori: document.getElementById("newKategori").value,
+        no_wa: document.getElementById("newWa").value
+      });
+      alert(res.message);
+      if (res.status === "ok") {
+        document.getElementById("newNama").value = "";
+        document.getElementById("newWa").value = "";
+        loadData();
+      }
+    }
+
+    async function verifikasiIzin(id_izin, status_verifikasi) {
+      const res = await postAPI({ action: "verifikasiIzin", pin: ADMIN_PIN, id_izin, status_verifikasi });
+      alert(res.message);
+      if (res.status === "ok") loadData();
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const settings = {
+        NAMA_LEMBAGA: document.getElementById("setNamaLembaga").value,
+        JAM_MASUK_BINNADZHOR: document.getElementById("setJamBinnadzhor").value,
+        JAM_MASUK_AMTSILATI: document.getElementById("setJamAmtsilati").value,
+        JAM_MASUK_ITQ: document.getElementById("setJamITQ").value
+      };
+      const newPin = document.getElementById("setNewPin").value.trim();
+      if (newPin) settings.ADMIN_PIN = newPin;
+
+      const res = await postAPI({ action: "updateSettings", pin: ADMIN_PIN, settings });
+      alert(res.message);
+      if (res.status === "ok") {
+        if (newPin) {
+          ADMIN_PIN = newPin;
+          sessionStorage.setItem("admin_pin", newPin);
+        }
+        document.getElementById("setNewPin").value = "";
+        loadData();
+      }
+    }
+
+    function showQR(id, nama, kategori) {
+      document.getElementById("qrModalName").textContent = nama;
+      document.getElementById("qrModalMeta").textContent = `${kategori} • ${id}`;
+      const container = document.getElementById("qrContainer");
+      container.innerHTML = "";
+      new QRCode(container, { text: id, width: 180, height: 180 });
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function startScanner() {
+      if (isScanning) return;
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        async (decodedText) => {
+          stopScanner();
+          const box = document.getElementById("scanResultBox");
+          box.classList.remove("hidden");
+          box.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mencatat absensi untuk <b>${decodedText}</b>...`;
+
+          const res = await postAPI({
+            action: "recordAbsensi",
+            pin: ADMIN_PIN,
+            id_asatidz: decodedText,
+            metode: "SCAN_QR"
+          });
+
+          if (res.status === "ok") {
+            const d = res.detail;
+            box.className = "p-4 rounded-xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+            box.innerHTML = `
+              <div class="font-bold text-base mb-1"><i class="fa-solid fa-circle-check mr-1"></i> Absensi Berhasil!</div>
+              <div><b>Nama:</b> ${d.nama}</div>
+              <div><b>Kategori:</b> ${d.kategori}</div>
+              <div><b>Waktu:</b> ${d.hari}, ${formatTanggalIndo(d.tanggal)} — <b>${d.jam} WIB</b></div>
+              <div><b>Status:</b> ${d.status}</div>`;
+            loadData();
+          } else {
+            box.className = "p-4 rounded-xl text-left text-sm bg-rose-50 border border-rose-200 text-rose-900";
+            box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${res.message}`;
+          }
+        }
+      ).then(() => { isScanning = true; })
+       .catch(err => alert("Gagal membuka kamera: " + err));
+    }
+
+    function stopScanner() {
+      if (html5QrCode && isScanning) {
+        html5QrCode.stop().then(() => { isScanning = false; });
+      }
+    }
+  </script>
+</body>
+</html>
