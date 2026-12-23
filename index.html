@@ -147,7 +147,10 @@
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 class="font-semibold text-slate-700">Riwayat Absensi Terbaru</h3>
+          <div>
+            <h3 class="font-semibold text-slate-700">Riwayat Absensi Terbaru</h3>
+            <p id="editHintText" class="text-xs text-slate-400">Login PIN Admin untuk mengedit atau menghapus hasil input.</p>
+          </div>
           <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
             <option value="ALL">Semua Kategori</option>
             <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
@@ -165,6 +168,7 @@
                 <th class="px-4 py-3">Kategori</th>
                 <th class="px-4 py-3">Status & Keterlambatan</th>
                 <th class="px-4 py-3">Metode</th>
+                <th id="thAksiAbsensi" class="px-4 py-3 hidden">Aksi</th>
               </tr>
             </thead>
             <tbody id="tbodyAbsensi" class="divide-y divide-slate-100"></tbody>
@@ -368,7 +372,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 border-b border-slate-200">
           <h2 class="text-lg font-bold text-slate-800">Verifikasi Pengajuan Izin</h2>
-          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin / Super Admin yang dapat menyetujui atau menolak izin.</p>
+          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin / Super Admin yang dapat menyetujui, menolak, atau menghapus izin.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -530,6 +534,64 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL EDIT ABSENSI (PIN ADMIN) -->
+  <div id="editAbsensiModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-slate-800">Edit Hasil Absensi</h3>
+          <p class="text-xs text-slate-500" id="editAbsensiMeta">-</p>
+        </div>
+        <button onclick="closeEditAbsensiModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="submitEditAbsensi(event)" class="space-y-3">
+        <input type="hidden" id="editRowIndex" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Tanggal</label>
+            <input type="date" id="editTanggal" required class="w-full border rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Jam (HH:mm:ss)</label>
+            <input type="text" id="editJam" required class="w-full border rounded-xl px-3 py-2 text-sm font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Status</label>
+            <select id="editStatus" onchange="toggleEditLateInput()" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <option value="HADIR">HADIR</option>
+              <option value="TERLAMBAT">TERLAMBAT</option>
+              <option value="IZIN">IZIN</option>
+              <option value="SAKIT">SAKIT</option>
+              <option value="ALPA">ALPA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Metode</label>
+            <select id="editMetode" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <option value="SCAN_QR">SCAN_QR</option>
+              <option value="MANUAL">MANUAL</option>
+              <option value="REKAP_SISA">REKAP_SISA</option>
+            </select>
+          </div>
+        </div>
+        <div id="editLateWrap" class="hidden">
+          <label class="block text-xs font-medium mb-1">Menit Terlambat</label>
+          <input type="number" min="0" id="editMenit" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Keterangan</label>
+          <input type="text" id="editKeterangan" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditAbsensiModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-xl text-sm font-medium">Batal</button>
+          <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-sm font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL QR -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
@@ -722,11 +784,21 @@
       renderSisaTable();
     }
 
+    function isStaffAuth() {
+      return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN";
+    }
+
     function renderDashboard() {
       const todayWIB = getTodayWIB();
       document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
       const filterKat = document.getElementById("filterKategoriDashboard").value;
       const limit = Math.max(20, Number(STATE.settings?.BATAS_REKAP_TABEL || 150));
+      const canEdit = isStaffAuth();
+
+      document.getElementById("thAksiAbsensi").classList.toggle("hidden", !canEdit);
+      document.getElementById("editHintText").textContent = canEdit
+        ? "Mode PIN aktif: Anda dapat mengedit atau menghapus baris absensi."
+        : "Login PIN Admin untuk mengedit atau menghapus hasil input.";
 
       document.getElementById("statTotalAsatidz").textContent = STATE.asatidz.length;
       document.getElementById("statHadirHariIni").textContent = STATE.absensi.filter(
@@ -741,8 +813,9 @@
 
       const filtered = STATE.absensi.filter(a => filterKat === "ALL" || a.KATEGORI === filterKat);
       const tbody = document.getElementById("tbodyAbsensi");
+      const colSpan = canEdit ? 7 : 6;
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada data absensi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400">Belum ada data absensi.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.slice(0, limit).map(a => {
@@ -756,6 +829,15 @@
         const tglIndo = formatTanggalIndo(a.TANGGAL);
         const labelHariTgl = (a.HARI && !tglIndo.toLowerCase().includes(String(a.HARI).toLowerCase()))
           ? `${a.HARI}, ${tglIndo}` : tglIndo;
+        const aksiCell = canEdit ? `
+          <td class="px-4 py-3 whitespace-nowrap space-x-1">
+            <button onclick="openEditAbsensi(${a.ROW_INDEX})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-2.5 py-1 rounded-lg text-xs font-semibold">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button onclick="deleteAbsensi(${a.ROW_INDEX}, '${String(a.NAMA || "").replace(/'/g, "\\'")}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg text-xs font-semibold">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </td>` : "";
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium">${labelHariTgl}</td>
@@ -764,8 +846,75 @@
             <td class="px-4 py-3 text-xs text-slate-500">${a.KATEGORI}</td>
             <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${statusText}</span></td>
             <td class="px-4 py-3 text-xs">${a.METODE}</td>
+            ${aksiCell}
           </tr>`;
       }).join("");
+    }
+
+    function openEditAbsensi(rowIndex) {
+      if (!isStaffAuth()) {
+        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
+        return;
+      }
+      const item = STATE.absensi.find(a => Number(a.ROW_INDEX) === Number(rowIndex));
+      if (!item) return;
+
+      document.getElementById("editRowIndex").value = item.ROW_INDEX;
+      document.getElementById("editAbsensiMeta").textContent = `${item.NAMA} • ${item.KATEGORI} (${item.ID_ASATIDZ})`;
+      document.getElementById("editTanggal").value = normalizeDateKey(item.TANGGAL);
+      document.getElementById("editJam").value = item.JAM || "00:00:00";
+      document.getElementById("editStatus").value = item.STATUS || "HADIR";
+      document.getElementById("editMetode").value = item.METODE || "MANUAL";
+      document.getElementById("editMenit").value = Number(item.MENIT_TERLAMBAT || 0);
+      document.getElementById("editKeterangan").value = item.KETERANGAN || "";
+      toggleEditLateInput();
+      document.getElementById("editAbsensiModal").classList.remove("hidden");
+    }
+
+    function closeEditAbsensiModal() {
+      document.getElementById("editAbsensiModal").classList.add("hidden");
+    }
+
+    function toggleEditLateInput() {
+      const isLate = document.getElementById("editStatus").value === "TERLAMBAT";
+      document.getElementById("editLateWrap").classList.toggle("hidden", !isLate);
+    }
+
+    async function submitEditAbsensi(e) {
+      e.preventDefault();
+      if (!isStaffAuth()) return;
+      const status = document.getElementById("editStatus").value;
+      const res = await postAPI({
+        action: "updateAbsensi",
+        pin: AUTH.pin,
+        row_index: Number(document.getElementById("editRowIndex").value),
+        tanggal: document.getElementById("editTanggal").value,
+        jam: document.getElementById("editJam").value,
+        status,
+        menit_terlambat: status === "TERLAMBAT" ? Number(document.getElementById("editMenit").value || 0) : 0,
+        metode: document.getElementById("editMetode").value,
+        keterangan: document.getElementById("editKeterangan").value
+      });
+      alert(res.message);
+      if (res.status === "ok") {
+        closeEditAbsensiModal();
+        await loadData();
+      }
+    }
+
+    async function deleteAbsensi(rowIndex, nama) {
+      if (!isStaffAuth()) {
+        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
+        return;
+      }
+      if (!confirm(`Hapus data absensi milik "${nama}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+      const res = await postAPI({
+        action: "deleteAbsensi",
+        pin: AUTH.pin,
+        row_index: Number(rowIndex)
+      });
+      alert(res.message);
+      if (res.status === "ok") await loadData();
     }
 
     function populateIzinNames() {
@@ -805,6 +954,7 @@
 
     function renderIzinTable() {
       const tbody = document.getElementById("tbodyIzin");
+      const canEdit = isStaffAuth();
       if (STATE.perizinan.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Belum ada pengajuan izin.</td></tr>`;
         return;
@@ -813,6 +963,9 @@
         const badge = i.STATUS_VERIFIKASI === "DISETUJUI" ? "bg-emerald-100 text-emerald-700"
                     : i.STATUS_VERIFIKASI === "DITOLAK" ? "bg-rose-100 text-rose-700"
                     : "bg-amber-100 text-amber-700";
+        const delBtn = canEdit
+          ? `<button onclick="deleteIzin(${i.ROW_INDEX}, '${String(i.NAMA || "").replace(/'/g, "\\'")}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>`
+          : "";
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 text-xs font-medium">${formatTanggalIndo(i.TANGGAL_IZIN)}</td>
@@ -824,9 +977,18 @@
                 <button onclick="verifikasiIzin('${i.ID_IZIN}','DISETUJUI')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs">ACC</button>
                 <button onclick="verifikasiIzin('${i.ID_IZIN}','DITOLAK')" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs">Tolak</button>
               ` : `<span class="text-xs text-slate-400">Selesai</span>`}
+              ${delBtn}
             </td>
           </tr>`;
       }).join("");
+    }
+
+    async function deleteIzin(rowIndex, nama) {
+      if (!isStaffAuth()) return;
+      if (!confirm(`Hapus pengajuan izin milik "${nama}"?`)) return;
+      const res = await postAPI({ action: "deleteIzin", pin: AUTH.pin, row_index: Number(rowIndex) });
+      alert(res.message);
+      if (res.status === "ok") await loadData();
     }
 
     function renderSisaTable() {
@@ -971,6 +1133,8 @@
         badge.className = "px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium";
         btn.textContent = "Login PIN";
       }
+      renderDashboard();
+      renderIzinTable();
     }
 
     function toggleAuth() {
