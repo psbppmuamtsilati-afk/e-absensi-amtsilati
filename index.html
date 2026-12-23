@@ -139,13 +139,13 @@
       </div>
       <div class="grid sm:grid-cols-2 gap-4">
         <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">1. Aplikasi Web (`index.html`)</h3>
+          <h3 class="font-bold text-slate-900">1. Aplikasi Web (<code>index.html</code>)</h3>
           <p class="text-xs text-slate-500">Siap diunggah ke GitHub Pages untuk akses HTTPS &amp; install PWA.</p>
           <button onclick="downloadCurrentHtml()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-bold">Download index.html</button>
         </div>
         <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">2. Rekap Absensi (`.csv`)</h3>
-          <p class="text-xs text-slate-500">Ekspor seluruh data absensi yang sedang tampil ke Excel/Spreadsheet.</p>
+          <h3 class="font-bold text-slate-900">2. Rekap Absensi (<code>.csv</code>)</h3>
+          <p class="text-xs text-slate-500">Ekspor seluruh data absensi ke Excel/Spreadsheet.</p>
           <button onclick="exportAbsensiCsv()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download Rekap CSV</button>
         </div>
         <div class="bg-white p-5 rounded-2xl border space-y-3">
@@ -155,7 +155,7 @@
         </div>
         <div class="bg-white p-5 rounded-2xl border space-y-3">
           <h3 class="font-bold text-slate-900">4. Buat APK Android (PWABuilder)</h3>
-          <p class="text-xs text-slate-500">Masukkan URL GitHub Pages Anda ke PWABuilder untuk mengunduh paket APK/AAB.</p>
+          <p class="text-xs text-slate-500">Masukkan URL GitHub Pages Anda ke PWABuilder untuk mengunduh APK/AAB.</p>
           <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener" class="block text-center w-full py-2.5 rounded-xl border border-teal-700 text-teal-800 text-xs font-bold">Buka PWABuilder.com</a>
         </div>
       </div>
@@ -174,7 +174,11 @@
           <select id="izinNama" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select>
           <div class="grid grid-cols-2 gap-3">
             <input type="date" id="izinTanggal" required class="border rounded-xl px-3 py-2 text-sm" />
-            <select id="izinJenis" class="border rounded-xl px-3 py-2 text-sm bg-white"><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="DINAS LUAR">DINAS LUAR</option></select>
+            <select id="izinJenis" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="IZIN">IZIN</option>
+              <option value="SAKIT">SAKIT</option>
+              <option value="DINAS LUAR">DINAS LUAR</option>
+            </select>
           </div>
           <textarea id="izinAlasan" rows="3" required placeholder="Alasan izin..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">Kirim Izin</button>
@@ -202,7 +206,13 @@
         <form onsubmit="submitManual(event)" class="space-y-4">
           <select id="manualAsatidz" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select>
           <div class="grid grid-cols-2 gap-3">
-            <select id="manualStatus" class="border rounded-xl px-3 py-2 text-sm bg-white"><option value="HADIR">HADIR</option><option value="TERLAMBAT">TERLAMBAT</option><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="ALPA">ALPA</option></select>
+            <select id="manualStatus" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="HADIR">HADIR</option>
+              <option value="TERLAMBAT">TERLAMBAT</option>
+              <option value="IZIN">IZIN</option>
+              <option value="SAKIT">SAKIT</option>
+              <option value="ALPA">ALPA</option>
+            </select>
             <input type="number" min="0" id="manualMenit" placeholder="Menit terlambat" class="border rounded-xl px-3 py-2 text-sm" />
           </div>
           <input type="text" id="manualKet" placeholder="Keterangan..." class="w-full border rounded-xl px-3 py-2 text-sm" />
@@ -227,13 +237,37 @@
           </select>
         </div>
         <div class="overflow-x-auto border rounded-xl">
-          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Pilih</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Status</th></tr></thead><tbody id="tbodySisa" class="divide-y"></tbody></table>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Pilih</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Status</th></tr></thead>
+            <tbody id="tbodySisa" class="divide-y"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- ASATIDZ -->
+    <!-- ASATIDZ (EDIT, HAPUS, HAPUS PILIH BANYAK) -->
     <section id="tab-asatidz" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-2xl font-extrabold">Data &amp; Kartu QR Asatidz</h2>
+          <select id="filterKategoriAst" onchange="renderAsatidz()" class="border rounded-xl px-3 py-1.5 text-xs bg-white font-semibold">
+            <option value="ALL">Semua Unit</option>
+            <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1.5 text-xs font-bold bg-white border px-3 py-2 rounded-xl cursor-pointer">
+            <input id="astCheckAll" type="checkbox" onchange="toggleAllAsatidz(this.checked)" class="w-4 h-4 accent-teal-700" />
+            Pilih Semua
+          </label>
+          <button id="bulkDelAsatidzBtn" onclick="bulkDeleteAsatidz()" class="hidden px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
+            Hapus Terpilih (<span id="astSelCount">0</span>)
+          </button>
+        </div>
+      </div>
+
       <form onsubmit="addAsatidz(event)" class="bg-white p-5 rounded-2xl border grid sm:grid-cols-4 gap-3">
         <input id="newNama" required placeholder="Nama Asatidz *" class="border rounded-xl px-3 py-2 text-sm" />
         <select id="newKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
@@ -242,8 +276,9 @@
           <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
         </select>
         <input id="newWa" placeholder="No WA (628...)" class="border rounded-xl px-3 py-2 text-sm" />
-        <button type="submit" class="rounded-xl bg-teal-700 text-white font-bold text-sm">+ Tambah</button>
+        <button type="submit" class="rounded-xl bg-teal-700 text-white font-bold text-sm py-2">+ Tambah</button>
       </form>
+
       <div id="asatidzCards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -252,7 +287,10 @@
       <div class="bg-white rounded-2xl border overflow-hidden">
         <div class="px-5 py-4 border-b font-bold">Verifikasi Perizinan</div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Alasan</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr></thead><tbody id="tbodyIzin" class="divide-y"></tbody></table>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Alasan</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr></thead>
+            <tbody id="tbodyIzin" class="divide-y"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -292,6 +330,44 @@
     </div>
   </div>
 
+  <!-- EDIT ASATIDZ MODAL -->
+  <div id="editAsatidzModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+      <h3 class="text-lg font-extrabold">Edit Asatidz <span id="eaAstIdLabel" class="text-teal-700 font-mono"></span></h3>
+      <input id="eaAstRowIndex" type="hidden" />
+      <input id="eaAstId" type="hidden" />
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Asatidz</label>
+        <input id="eaAstNama" type="text" required class="w-full border rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Unit / Kategori</label>
+        <select id="eaAstKategori" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+          <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+          <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">No WA</label>
+          <input id="eaAstWa" type="text" placeholder="628..." class="w-full border rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+          <select id="eaAstStatus" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeEditAsatidzModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 font-bold text-sm">Batal</button>
+        <button type="button" onclick="saveEditAsatidz()" class="flex-1 py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Ganti dengan URL Web App hasil Deploy Code.gs Anda
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzt5f0WLultMyEJxfoMQAWSbO58a1bdP94QqZM0gfZ3KT6oxhcIORtUCzu0rYyX9AAm/exec";
@@ -299,6 +375,7 @@
     let STATE = { asatidz: [], absensi: [], perizinan: [], settings: {} };
     let AUTH = { pin: sessionStorage.getItem("auth_pin") || "", role: sessionStorage.getItem("auth_role") || "" };
     let SELECTED = new Set();
+    let SELECTED_ASATIDZ = new Set();
     let html5Qr = null, pendingTab = null, deferredInstallPrompt = null;
 
     function applyManifest() {
@@ -380,13 +457,21 @@
     function closePinModal() { document.getElementById("pinModal").classList.add("hidden"); document.getElementById("pinModal").classList.remove("flex"); }
 
     async function apiPost(payload) {
-      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pin: AUTH.pin }, payload)) });
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ pin: AUTH.pin }, payload))
+      });
       return JSON.parse(await res.text());
     }
 
     async function submitPin() {
       const pin = document.getElementById("pinInput").value.trim();
-      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verifyPin", pin }) }).then(r => r.json());
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifyPin", pin })
+      }).then(r => r.json());
       if (!res.valid) return showToast(res.message || "PIN salah!", true);
       AUTH = { pin, role: res.role };
       sessionStorage.setItem("auth_pin", pin); sessionStorage.setItem("auth_role", res.role);
@@ -394,7 +479,7 @@
       if (pendingTab) { const t = pendingTab; pendingTab = null; switchTab(t); }
     }
 
-    function logout() { AUTH = { pin: "", role: "" }; sessionStorage.clear(); SELECTED.clear(); updateAuthUI(); switchTab("dashboard"); }
+    function logout() { AUTH = { pin: "", role: "" }; sessionStorage.clear(); SELECTED.clear(); SELECTED_ASATIDZ.clear(); updateAuthUI(); switchTab("dashboard"); }
 
     function updateAuthUI() {
       const label = AUTH.role || "Mode Tamu";
@@ -411,7 +496,7 @@
       try {
         const data = await fetch(`${SCRIPT_URL}?action=getAll`).then(r => r.json());
         if (data.status !== "ok") return showToast(data.message || "Gagal memuat data", true);
-        STATE = data; SELECTED.clear(); applyManifest(); renderAll();
+        STATE = data; SELECTED.clear(); SELECTED_ASATIDZ.clear(); applyManifest(); renderAll();
       } catch (e) { showToast("Koneksi Apps Script gagal: " + e.message, true); }
     }
 
@@ -483,14 +568,117 @@
     async function deleteAbsensi(row_index) { if (!confirm("Hapus baris ini?")) return; const res = await apiPost({ action: "deleteAbsensi", row_index }); showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData(); }
     async function bulkDeleteAbsensi() { if (!confirm(`Hapus ${SELECTED.size} data?`)) return; const res = await apiPost({ action: "bulkDeleteAbsensi", row_indices: Array.from(SELECTED) }); showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData(); }
 
+    function getFilteredAsatidz() {
+      const kat = document.getElementById("filterKategoriAst")?.value || "ALL";
+      return STATE.asatidz.filter(a => kat === "ALL" || a.KATEGORI === kat);
+    }
+
+    function syncAsatidzBulkUI() {
+      const visibleIds = getFilteredAsatidz().map(a => String(a.ID));
+      document.getElementById("astSelCount").textContent = SELECTED_ASATIDZ.size;
+      document.getElementById("bulkDelAsatidzBtn").classList.toggle("hidden", SELECTED_ASATIDZ.size === 0);
+      const checkAllEl = document.getElementById("astCheckAll");
+      if (checkAllEl) checkAllEl.checked = visibleIds.length > 0 && visibleIds.every(id => SELECTED_ASATIDZ.has(id));
+    }
+
+    function toggleAsatidzSelect(id, checked) {
+      const key = String(id);
+      checked ? SELECTED_ASATIDZ.add(key) : SELECTED_ASATIDZ.delete(key);
+      syncAsatidzBulkUI();
+    }
+
+    function toggleAllAsatidz(checked) {
+      getFilteredAsatidz().forEach(a => {
+        const key = String(a.ID);
+        checked ? SELECTED_ASATIDZ.add(key) : SELECTED_ASATIDZ.delete(key);
+      });
+      renderAsatidz();
+    }
+
     function renderAsatidz() {
+      const validIds = new Set(STATE.asatidz.map(a => String(a.ID)));
+      SELECTED_ASATIDZ = new Set(Array.from(SELECTED_ASATIDZ).filter(id => validIds.has(id)));
+      const list = getFilteredAsatidz();
       const wrap = document.getElementById("asatidzCards");
-      wrap.innerHTML = STATE.asatidz.map((a, i) => `
-        <div class="bg-white p-4 rounded-2xl border flex items-center justify-between gap-3">
-          <div><p class="text-xs font-mono font-bold text-teal-700">${a.ID}</p><p class="font-bold">${a.NAMA}</p><p class="text-xs text-slate-500">${a.KATEGORI}</p></div>
-          <div id="qr-${i}"></div>
-        </div>`).join("");
-      STATE.asatidz.forEach((a, i) => new QRCode(document.getElementById("qr-" + i), { text: a.ID, width: 60, height: 60 }));
+
+      wrap.innerHTML = list.length ? list.map((a, i) => {
+        const checked = SELECTED_ASATIDZ.has(String(a.ID)) ? "checked" : "";
+        return `
+          <div class="bg-white p-4 rounded-2xl border flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <input type="checkbox" ${checked} onchange="toggleAsatidzSelect('${a.ID}', this.checked)" class="mt-1 w-4 h-4 accent-teal-700 shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-xs font-mono font-bold text-teal-700">${a.ID} • <span>${a.STATUS || "AKTIF"}</span></p>
+                  <p class="font-bold truncate">${a.NAMA}</p>
+                  <p class="text-xs text-slate-500 truncate">${a.KATEGORI}</p>
+                  ${a.NO_WA ? `<p class="text-[11px] text-slate-400">WA: ${a.NO_WA}</p>` : ""}
+                </div>
+              </div>
+              <div id="qr-${i}" class="shrink-0"></div>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="openEditAsatidz('${a.ID}')" class="flex-1 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">Edit</button>
+              <button type="button" onclick="deleteAsatidz('${a.ID}', ${a.ROW_INDEX || 0})" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">Hapus</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="col-span-full bg-white p-6 rounded-2xl border text-center text-slate-400">Belum ada data asatidz.</div>`;
+
+      list.forEach((a, i) => {
+        const el = document.getElementById("qr-" + i);
+        if (el) new QRCode(el, { text: a.ID, width: 60, height: 60 });
+      });
+      syncAsatidzBulkUI();
+    }
+
+    function openEditAsatidz(id) {
+      const a = STATE.asatidz.find(item => String(item.ID) === String(id));
+      if (!a) return;
+      document.getElementById("eaAstRowIndex").value = a.ROW_INDEX || 0;
+      document.getElementById("eaAstId").value = a.ID;
+      document.getElementById("eaAstIdLabel").textContent = a.ID;
+      document.getElementById("eaAstNama").value = a.NAMA || "";
+      document.getElementById("eaAstKategori").value = a.KATEGORI || "ASATIDZ BINNADZHOR SUBUH";
+      document.getElementById("eaAstWa").value = a.NO_WA || "";
+      document.getElementById("eaAstStatus").value = a.STATUS || "AKTIF";
+      const m = document.getElementById("editAsatidzModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+
+    function closeEditAsatidzModal() {
+      const m = document.getElementById("editAsatidzModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+
+    async function saveEditAsatidz() {
+      const res = await apiPost({
+        action: "updateAsatidz",
+        row_index: Number(document.getElementById("eaAstRowIndex").value || 0),
+        id: document.getElementById("eaAstId").value.trim(),
+        nama: document.getElementById("eaAstNama").value.trim(),
+        kategori: document.getElementById("eaAstKategori").value,
+        no_wa: document.getElementById("eaAstWa").value.trim(),
+        status: document.getElementById("eaAstStatus").value
+      });
+      showToast(res.message, res.status !== "ok");
+      if (res.status === "ok") { closeEditAsatidzModal(); loadData(); }
+    }
+
+    async function deleteAsatidz(id, row_index) {
+      if (!confirm(`Hapus data asatidz ${id}?`)) return;
+      const res = await apiPost({ action: "deleteAsatidz", id, row_index: Number(row_index || 0) });
+      showToast(res.message, res.status !== "ok");
+      if (res.status === "ok") { SELECTED_ASATIDZ.delete(String(id)); loadData(); }
+    }
+
+    async function bulkDeleteAsatidz() {
+      const ids = Array.from(SELECTED_ASATIDZ);
+      if (!ids.length) return showToast("Centang dulu data asatidz yang ingin dihapus.", true);
+      if (!confirm(`Hapus ${ids.length} data asatidz terpilih secara permanen?`)) return;
+      const row_indices = STATE.asatidz.filter(a => ids.includes(String(a.ID))).map(a => Number(a.ROW_INDEX || 0)).filter(Boolean);
+      const res = await apiPost({ action: "bulkDeleteAsatidz", ids, row_indices });
+      showToast(res.message, res.status !== "ok");
+      if (res.status === "ok") { SELECTED_ASATIDZ.clear(); loadData(); }
     }
 
     function renderIzin() {
