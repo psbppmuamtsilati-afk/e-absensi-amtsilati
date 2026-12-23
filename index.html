@@ -43,7 +43,6 @@
 
   <!-- SIDEBAR KIRI MODERN -->
   <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-72 bg-emerald-950 text-emerald-50 flex-shrink-0 flex flex-col shadow-2xl z-40 -translate-x-full md:translate-x-0 transition-transform duration-200">
-    <!-- Brand Header -->
     <div class="p-5 border-b border-emerald-800/80 bg-gradient-to-b from-emerald-900/70 to-transparent">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -62,7 +61,6 @@
       </div>
     </div>
 
-    <!-- Menu Navigasi -->
     <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
       <div class="px-3 pt-1 pb-1.5 text-[10px] uppercase tracking-widest text-emerald-400/90 font-semibold">Umum</div>
       <button onclick="showTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 transition">
@@ -79,6 +77,9 @@
       <button onclick="showTab('manual', 'ADMIN')" id="btn-manual" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
         <i class="fa-solid fa-pen-to-square w-5 text-center"></i> Input Manual
       </button>
+      <button onclick="showTab('sisa', 'ADMIN')" id="btn-sisa" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
+        <i class="fa-solid fa-user-clock w-5 text-center"></i> Belum Absen / Sisa
+      </button>
       <button onclick="showTab('asatidz', 'ADMIN')" id="btn-asatidz" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
         <i class="fa-solid fa-users w-5 text-center"></i> Data & QR Asatidz
       </button>
@@ -92,7 +93,6 @@
       </button>
     </nav>
 
-    <!-- Footer Role -->
     <div class="p-4 border-t border-emerald-800/80 bg-emerald-950/60 space-y-2.5">
       <div class="flex items-center justify-between text-xs">
         <span id="roleStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium">
@@ -268,7 +268,57 @@
       </div>
     </section>
 
-    <!-- TAB 5: DATA & QR -->
+    <!-- TAB 5: BELUM ABSEN / SISA (ALPA & IZIN) -->
+    <section id="tab-sisa" class="tab-content hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Daftar Sisa Belum Ter-scan & Belum Terverifikasi Izin</h2>
+            <p class="text-sm text-slate-500">Pilih tanggal dan kategori, lalu tetapkan status <b>ALPA</b>, <b>IZIN</b>, atau <b>SAKIT</b> untuk yang belum tercatat.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setAllSisaStatus('ALPA')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-2 rounded-xl text-xs font-semibold">Semua ALPA</button>
+            <button onclick="setAllSisaStatus('IZIN')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-2 rounded-xl text-xs font-semibold">Semua IZIN</button>
+            <button onclick="saveBatchSisa()" id="saveBatchSisaBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Status Sisa
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Tanggal</label>
+            <input type="date" id="sisaTanggal" onchange="renderSisaTable()" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Kategori</label>
+            <select id="sisaKategori" onchange="renderSisaTable()" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3 w-12">Pilih</th>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Nama Asatidz</th>
+                <th class="px-4 py-3">Info Izin</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySisa" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: DATA & QR -->
     <section id="tab-asatidz" class="tab-content hidden space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <h2 class="text-lg font-bold text-slate-800 mb-3">Tambah Asatidz Baru</h2>
@@ -287,8 +337,14 @@
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="font-semibold text-slate-700">Daftar Asatidz & Kartu QR</h3>
+          <select id="filterKategoriAsatidz" onchange="renderAsatidzTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white">
+            <option value="ALL">Semua Kategori</option>
+            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+          </select>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -307,7 +363,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: VERIFIKASI IZIN -->
+    <!-- TAB 7: VERIFIKASI IZIN -->
     <section id="tab-verifikasi" class="tab-content hidden">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 border-b border-slate-200">
@@ -331,7 +387,7 @@
       </div>
     </section>
 
-    <!-- TAB 7: PENGATURAN SUPER ADMIN -->
+    <!-- TAB 8: PENGATURAN SUPER ADMIN -->
     <section id="tab-pengaturan" class="tab-content hidden max-w-2xl">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -343,7 +399,6 @@
         </div>
 
         <form onsubmit="saveSettings(event)" class="space-y-5">
-          <!-- Identitas & Logo Pesantren -->
           <div class="space-y-3">
             <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Identitas & Logo Pesantren</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -372,12 +427,11 @@
                     Hapus Logo
                   </button>
                 </div>
-                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS (disarankan agar ringan)" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
+                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
               </div>
             </div>
           </div>
 
-          <!-- Jam Resmi & Toleransi Keterlambatan -->
           <div class="space-y-3">
             <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Jam Masuk Resmi & Toleransi Keterlambatan</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -419,7 +473,6 @@
             </div>
           </div>
 
-          <!-- Keamanan PIN & Batas Rekap -->
           <div class="space-y-3">
             <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Keamanan PIN & Rekap</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -533,6 +586,7 @@
       updateAuthUI();
       const todayWIB = getTodayWIB();
       document.getElementById("izinTanggal").value = todayWIB;
+      document.getElementById("sisaTanggal").value = todayWIB;
       document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
       loadData();
     });
@@ -585,12 +639,11 @@
       document.getElementById("subtitleLembagaSidebar").textContent = sub;
 
       const logo = (s.LOGO_URL || "").trim();
-      const pairs = [
+      [
         ["sidebarLogoImg", "sidebarLogoIcon"],
         ["mobileLogoImg", "mobileLogoIcon"],
         ["previewLogoImg", "previewLogoIcon"]
-      ];
-      pairs.forEach(([imgId, iconId]) => {
+      ].forEach(([imgId, iconId]) => {
         const img = document.getElementById(imgId);
         const icon = document.getElementById(iconId);
         if (!logo) {
@@ -599,14 +652,8 @@
           icon.classList.remove("hidden");
           return;
         }
-        img.onerror = () => {
-          img.classList.add("hidden");
-          icon.classList.remove("hidden");
-        };
-        img.onload = () => {
-          img.classList.remove("hidden");
-          icon.classList.add("hidden");
-        };
+        img.onerror = () => { img.classList.add("hidden"); icon.classList.remove("hidden"); };
+        img.onload = () => { img.classList.remove("hidden"); icon.classList.add("hidden"); };
         img.src = logo;
       });
 
@@ -640,6 +687,7 @@
       populateManualSelect();
       renderAsatidzTable();
       renderIzinTable();
+      renderSisaTable();
     }
 
     function renderDashboard() {
@@ -669,6 +717,7 @@
         const isLate = a.STATUS === "TERLAMBAT";
         const badgeColor = a.STATUS === "HADIR" ? "bg-emerald-100 text-emerald-700"
                          : isLate ? "bg-amber-100 text-amber-800"
+                         : a.STATUS === "ALPA" ? "bg-rose-100 text-rose-700"
                          : "bg-slate-100 text-slate-700";
         const menit = Number(a.MENIT_TERLAMBAT || 0);
         const statusText = (isLate && menit > 0) ? `TERLAMBAT (${menit} mnt)` : a.STATUS;
@@ -705,8 +754,10 @@
     }
 
     function renderAsatidzTable() {
+      const filterKat = document.getElementById("filterKategoriAsatidz")?.value || "ALL";
+      const list = STATE.asatidz.filter(a => filterKat === "ALL" || a.KATEGORI === filterKat);
       const tbody = document.getElementById("tbodyAsatidz");
-      tbody.innerHTML = STATE.asatidz.map(a => `
+      tbody.innerHTML = list.map(a => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-mono text-xs font-bold text-emerald-700">${a.ID}</td>
           <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
@@ -746,6 +797,104 @@
       }).join("");
     }
 
+    function renderSisaTable() {
+      const tbody = document.getElementById("tbodySisa");
+      if (!tbody) return;
+      const tgl = normalizeDateKey(document.getElementById("sisaTanggal").value || getTodayWIB());
+      const kat = document.getElementById("sisaKategori").value;
+
+      const recordedIds = new Set(
+        STATE.absensi
+          .filter(a => normalizeDateKey(a.TANGGAL) === tgl && a.KATEGORI === kat)
+          .map(a => String(a.ID_ASATIDZ || "").trim().toUpperCase())
+      );
+
+      const izinMap = {};
+      STATE.perizinan.forEach(i => {
+        if (normalizeDateKey(i.TANGGAL_IZIN) === tgl && i.KATEGORI === kat) {
+          izinMap[String(i.ID_ASATIDZ || "").trim().toUpperCase()] = i;
+        }
+      });
+
+      const sisa = STATE.asatidz.filter(a => {
+        if (a.KATEGORI !== kat) return false;
+        const idUpper = String(a.ID || "").trim().toUpperCase();
+        if (recordedIds.has(idUpper)) return false;
+        const izin = izinMap[idUpper];
+        if (izin && izin.STATUS_VERIFIKASI === "DISETUJUI") return false;
+        return true;
+      });
+
+      if (sisa.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-emerald-700 font-medium">Semua asatidz pada kategori & tanggal ini sudah ter-scan atau terverifikasi izinnya.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sisa.map(a => {
+        const idUpper = String(a.ID || "").trim().toUpperCase();
+        const izin = izinMap[idUpper];
+        const infoIzin = izin
+          ? `<span class="px-2 py-0.5 rounded text-xs font-semibold ${izin.STATUS_VERIFIKASI === "MENUNGGU" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}">${izin.JENIS_IZIN} (${izin.STATUS_VERIFIKASI})</span>`
+          : `<span class="text-xs text-slate-400">Belum ada izin</span>`;
+        const defaultStatus = (izin && izin.JENIS_IZIN === "SAKIT") ? "SAKIT" : (izin ? "IZIN" : "ALPA");
+
+        return `
+          <tr class="hover:bg-slate-50" data-id="${a.ID}">
+            <td class="px-4 py-3"><input type="checkbox" class="sisa-check w-4 h-4 accent-emerald-700" checked /></td>
+            <td class="px-4 py-3 font-mono text-xs font-bold text-emerald-700">${a.ID}</td>
+            <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
+            <td class="px-4 py-3">${infoIzin}</td>
+            <td class="px-4 py-3">
+              <select class="sisa-status border rounded-lg px-2 py-1 text-xs">
+                <option value="ALPA" ${defaultStatus === "ALPA" ? "selected" : ""}>ALPA</option>
+                <option value="IZIN" ${defaultStatus === "IZIN" ? "selected" : ""}>IZIN</option>
+                <option value="SAKIT" ${defaultStatus === "SAKIT" ? "selected" : ""}>SAKIT</option>
+              </select>
+            </td>
+            <td class="px-4 py-3">
+              <input type="text" class="sisa-ket border rounded-lg px-2 py-1 text-xs w-full" placeholder="Keterangan..." />
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function setAllSisaStatus(status) {
+      document.querySelectorAll("#tbodySisa tr[data-id]").forEach(tr => {
+        const sel = tr.querySelector(".sisa-status");
+        if (sel) sel.value = status;
+      });
+    }
+
+    async function saveBatchSisa() {
+      const tanggal = document.getElementById("sisaTanggal").value || getTodayWIB();
+      const items = [];
+      document.querySelectorAll("#tbodySisa tr[data-id]").forEach(tr => {
+        const checked = tr.querySelector(".sisa-check")?.checked;
+        if (!checked) return;
+        items.push({
+          id_asatidz: tr.getAttribute("data-id"),
+          tanggal,
+          status: tr.querySelector(".sisa-status")?.value || "ALPA",
+          keterangan: tr.querySelector(".sisa-ket")?.value || ""
+        });
+      });
+
+      if (items.length === 0) {
+        alert("Centang minimal satu asatidz untuk disimpan.");
+        return;
+      }
+
+      const btn = document.getElementById("saveBatchSisaBtn");
+      btn.disabled = true;
+      try {
+        const res = await postAPI({ action: "batchRecordAbsensi", pin: AUTH.pin, items });
+        alert(res.message);
+        if (res.status === "ok") await loadData();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     // ==========================================
     // AUTH & NAVIGASI
     // ==========================================
@@ -771,6 +920,7 @@
       document.getElementById("tab-" + tabName).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("nav-active"));
       document.getElementById("btn-" + tabName).classList.add("nav-active");
+      if (tabName === "sisa") renderSisaTable();
     }
 
     function updateAuthUI() {
@@ -859,9 +1009,7 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             dataUrl = canvas.toDataURL("image/webp", quality);
-            if (!dataUrl.startsWith("data:image/webp")) {
-              dataUrl = canvas.toDataURL("image/jpeg", quality);
-            }
+            if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/jpeg", quality);
             if (dataUrl.length <= MAX_LOGO_CHARS) break;
             maxSide = Math.round(maxSide * 0.72);
             quality = Math.max(0.45, quality - 0.1);
@@ -895,14 +1043,8 @@
         icon.classList.remove("hidden");
         return;
       }
-      img.onerror = () => {
-        img.classList.add("hidden");
-        icon.classList.remove("hidden");
-      };
-      img.onload = () => {
-        img.classList.remove("hidden");
-        icon.classList.add("hidden");
-      };
+      img.onerror = () => { img.classList.add("hidden"); icon.classList.remove("hidden"); };
+      img.onload = () => { img.classList.remove("hidden"); icon.classList.add("hidden"); };
       img.src = url;
     }
 
