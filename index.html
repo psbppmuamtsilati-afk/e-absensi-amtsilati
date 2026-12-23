@@ -146,22 +146,33 @@
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h3 class="font-semibold text-slate-700">Riwayat Absensi Terbaru</h3>
-            <p id="editHintText" class="text-xs text-slate-400">Login PIN Admin untuk mengedit atau menghapus hasil input.</p>
+            <h3 class="font-semibold text-slate-700">Riwayat Absensi</h3>
+            <p id="editHintText" class="text-xs text-slate-400">Default menampilkan 1 bulan terakhir. Pilih bulan tertentu untuk melihat arsip bulan lalu.</p>
           </div>
-          <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-            <option value="ALL">Semua Kategori</option>
-            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterBulanDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="ALL">1 Bulan Terakhir (Default)</option>
+            </select>
+            <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="ALL">Semua Kategori</option>
+              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
+              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
+              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
+            </select>
+            <button id="bulkDeleteBtn" onclick="bulkDeleteAbsensi()" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-50">
+              <i class="fa-solid fa-trash-can"></i> Hapus Terpilih (<span id="selectedCountLabel">0</span>)
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
               <tr>
+                <th id="thSelectAbsensi" class="px-3 py-3 w-10 hidden">
+                  <input type="checkbox" id="selectAllAbsensi" onchange="toggleSelectAllAbsensi(this.checked)" class="w-4 h-4 accent-rose-600" title="Pilih semua di tampilan ini" />
+                </th>
                 <th class="px-4 py-3">Hari & Tanggal</th>
                 <th class="px-4 py-3">Jam</th>
                 <th class="px-4 py-3">Nama Asatidz</th>
@@ -479,7 +490,7 @@
 
           <div class="space-y-3">
             <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Keamanan PIN & Rekap</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs font-medium mb-1">PIN Admin Baru</label>
                 <input type="password" id="setNewAdminPin" placeholder="Kosongkan jika tetap" class="w-full border rounded-xl px-3 py-2 text-sm" />
@@ -491,6 +502,10 @@
               <div>
                 <label class="block text-xs font-medium mb-1">Batas Baris Tabel</label>
                 <input type="number" min="20" max="1000" id="setBatasRekap" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Batas Hari Dasbor</label>
+                <input type="number" min="7" max="365" id="setBatasHari" class="w-full border rounded-xl px-3 py-2 text-sm" />
               </div>
             </div>
           </div>
@@ -631,6 +646,7 @@
       pin: sessionStorage.getItem("auth_pin") || "",
       role: sessionStorage.getItem("auth_role") || ""
     };
+    let SELECTED_ROWS = new Set();
     let pendingAuth = null;
     let html5QrCode = null;
     let isScanning = false;
@@ -652,6 +668,14 @@
       }).format(new Date());
     }
 
+    function getCutoffDateWIB(daysBack = 30) {
+      const d = new Date();
+      d.setDate(d.getDate() - Math.max(1, Number(daysBack || 30)));
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(d);
+    }
+
     function formatTanggalIndo(dateStr) {
       if (!dateStr) return "-";
       const clean = String(dateStr).trim();
@@ -663,6 +687,13 @@
       return new Intl.DateTimeFormat("id-ID", {
         timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "short", year: "numeric"
       }).format(dateObj);
+    }
+
+    function formatBulanLabel(ym) {
+      const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+      return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(d);
     }
 
     function normalizeDateKey(val) {
@@ -697,6 +728,7 @@
         const data = JSON.parse(text);
         if (data.status === "ok") {
           STATE = data;
+          SELECTED_ROWS.clear();
           renderAll();
         } else {
           alert("Gagal memuat data: " + data.message);
@@ -761,6 +793,23 @@
         `ITQ: <b>${jItq}</b> (+${s.TOLERANSI_ITQ || 0}m)`;
     }
 
+    function populateMonthFilter() {
+      const sel = document.getElementById("filterBulanDashboard");
+      const currentVal = sel.value || "ALL";
+      const months = Array.from(new Set(
+        STATE.absensi
+          .map(a => normalizeDateKey(a.TANGGAL).slice(0, 7))
+          .filter(ym => /^\d{4}-\d{2}$/.test(ym))
+      )).sort((a, b) => b.localeCompare(a));
+
+      sel.innerHTML = `<option value="ALL">1 Bulan Terakhir (Default)</option>` +
+        months.map(ym => `<option value="${ym}">${formatBulanLabel(ym)} (${ym})</option>`).join("");
+
+      if (currentVal === "ALL" || months.includes(currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
     function renderAll() {
       const s = STATE.settings || {};
       applyBranding(s);
@@ -775,7 +824,9 @@
       document.getElementById("setJamITQ").value = normalizeTimeHHmm(s.JAM_MASUK_ITQ || "19:30");
       document.getElementById("setTolITQ").value = s.TOLERANSI_ITQ ?? "10";
       document.getElementById("setBatasRekap").value = s.BATAS_REKAP_TABEL || "150";
+      document.getElementById("setBatasHari").value = s.BATAS_HARI_DASHBOARD || "30";
 
+      populateMonthFilter();
       renderDashboard();
       populateIzinNames();
       populateManualSelect();
@@ -788,17 +839,39 @@
       return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN";
     }
 
+    function updateBulkDeleteUI() {
+      const btn = document.getElementById("bulkDeleteBtn");
+      const countEl = document.getElementById("selectedCountLabel");
+      const count = SELECTED_ROWS.size;
+      countEl.textContent = count;
+      btn.classList.toggle("hidden", !isStaffAuth() || count === 0);
+    }
+
     function renderDashboard() {
       const todayWIB = getTodayWIB();
       document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
+
       const filterKat = document.getElementById("filterKategoriDashboard").value;
-      const limit = Math.max(20, Number(STATE.settings?.BATAS_REKAP_TABEL || 150));
+      const filterBulan = document.getElementById("filterBulanDashboard").value || "ALL";
+      const daysLimit = Math.max(7, Number(STATE.settings?.BATAS_HARI_DASHBOARD || 30));
+      const cutoffDate = getCutoffDateWIB(daysLimit);
+      const rowLimit = filterBulan === "ALL"
+        ? Math.max(20, Number(STATE.settings?.BATAS_REKAP_TABEL || 150))
+        : 1000;
       const canEdit = isStaffAuth();
 
+      document.getElementById("thSelectAbsensi").classList.toggle("hidden", !canEdit);
       document.getElementById("thAksiAbsensi").classList.toggle("hidden", !canEdit);
-      document.getElementById("editHintText").textContent = canEdit
-        ? "Mode PIN aktif: Anda dapat mengedit atau menghapus baris absensi."
-        : "Login PIN Admin untuk mengedit atau menghapus hasil input.";
+
+      if (filterBulan === "ALL") {
+        document.getElementById("editHintText").textContent = canEdit
+          ? `Mode PIN aktif (batas ${daysLimit} hari terakhir). Pilih bulan lain untuk arsip lama atau hapus massal.`
+          : `Menampilkan ${daysLimit} hari terakhir. Pilih bulan tertentu untuk melihat arsip bulan lalu.`;
+      } else {
+        document.getElementById("editHintText").textContent = canEdit
+          ? `Mode PIN aktif: menampilkan arsip ${formatBulanLabel(filterBulan)}. Centang baris untuk hapus massal.`
+          : `Menampilkan arsip ${formatBulanLabel(filterBulan)}.`;
+      }
 
       document.getElementById("statTotalAsatidz").textContent = STATE.asatidz.length;
       document.getElementById("statHadirHariIni").textContent = STATE.absensi.filter(
@@ -811,14 +884,27 @@
         i => i.STATUS_VERIFIKASI === "MENUNGGU"
       ).length;
 
-      const filtered = STATE.absensi.filter(a => filterKat === "ALL" || a.KATEGORI === filterKat);
+      const filtered = STATE.absensi.filter(a => {
+        if (filterKat !== "ALL" && a.KATEGORI !== filterKat) return false;
+        const tglKey = normalizeDateKey(a.TANGGAL);
+        if (filterBulan === "ALL") {
+          return !tglKey || tglKey >= cutoffDate;
+        }
+        return tglKey.startsWith(filterBulan);
+      });
+
+      const visibleRows = filtered.slice(0, rowLimit);
       const tbody = document.getElementById("tbodyAbsensi");
-      const colSpan = canEdit ? 7 : 6;
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400">Belum ada data absensi.</td></tr>`;
+      const colSpan = canEdit ? 8 : 6;
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400">Belum ada data absensi pada periode ini.</td></tr>`;
+        document.getElementById("selectAllAbsensi").checked = false;
+        updateBulkDeleteUI();
         return;
       }
-      tbody.innerHTML = filtered.slice(0, limit).map(a => {
+
+      tbody.innerHTML = visibleRows.map(a => {
         const isLate = a.STATUS === "TERLAMBAT";
         const badgeColor = a.STATUS === "HADIR" ? "bg-emerald-100 text-emerald-700"
                          : isLate ? "bg-amber-100 text-amber-800"
@@ -829,6 +915,13 @@
         const tglIndo = formatTanggalIndo(a.TANGGAL);
         const labelHariTgl = (a.HARI && !tglIndo.toLowerCase().includes(String(a.HARI).toLowerCase()))
           ? `${a.HARI}, ${tglIndo}` : tglIndo;
+
+        const checkedAttr = SELECTED_ROWS.has(Number(a.ROW_INDEX)) ? "checked" : "";
+        const selectCell = canEdit ? `
+          <td class="px-3 py-3">
+            <input type="checkbox" class="row-select w-4 h-4 accent-rose-600" data-row="${a.ROW_INDEX}" ${checkedAttr} onchange="toggleRowSelect(${a.ROW_INDEX}, this.checked)" />
+          </td>` : "";
+
         const aksiCell = canEdit ? `
           <td class="px-4 py-3 whitespace-nowrap space-x-1">
             <button onclick="openEditAbsensi(${a.ROW_INDEX})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-2.5 py-1 rounded-lg text-xs font-semibold">
@@ -838,8 +931,10 @@
               <i class="fa-solid fa-trash"></i> Hapus
             </button>
           </td>` : "";
+
         return `
           <tr class="hover:bg-slate-50">
+            ${selectCell}
             <td class="px-4 py-3 font-medium">${labelHariTgl}</td>
             <td class="px-4 py-3 font-mono text-xs">${a.JAM}</td>
             <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
@@ -849,6 +944,61 @@
             ${aksiCell}
           </tr>`;
       }).join("");
+
+      const allVisibleSelected = visibleRows.length > 0 && visibleRows.every(r => SELECTED_ROWS.has(Number(r.ROW_INDEX)));
+      document.getElementById("selectAllAbsensi").checked = allVisibleSelected;
+      updateBulkDeleteUI();
+    }
+
+    function toggleRowSelect(rowIndex, checked) {
+      const idx = Number(rowIndex);
+      if (checked) SELECTED_ROWS.add(idx);
+      else SELECTED_ROWS.delete(idx);
+
+      const checkboxes = Array.from(document.querySelectorAll(".row-select"));
+      document.getElementById("selectAllAbsensi").checked =
+        checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      updateBulkDeleteUI();
+    }
+
+    function toggleSelectAllAbsensi(checked) {
+      document.querySelectorAll(".row-select").forEach(cb => {
+        cb.checked = checked;
+        const idx = Number(cb.getAttribute("data-row"));
+        if (checked) SELECTED_ROWS.add(idx);
+        else SELECTED_ROWS.delete(idx);
+      });
+      updateBulkDeleteUI();
+    }
+
+    async function bulkDeleteAbsensi() {
+      if (!isStaffAuth()) {
+        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
+        return;
+      }
+      const indices = Array.from(SELECTED_ROWS);
+      if (indices.length === 0) return;
+
+      if (!confirm(`Hapus ${indices.length} data absensi terpilih sekaligus? Tindakan ini tidak bisa dibatalkan.`)) {
+        return;
+      }
+
+      const btn = document.getElementById("bulkDeleteBtn");
+      btn.disabled = true;
+      try {
+        const res = await postAPI({
+          action: "bulkDeleteAbsensi",
+          pin: AUTH.pin,
+          row_indices: indices
+        });
+        alert(res.message);
+        if (res.status === "ok") {
+          SELECTED_ROWS.clear();
+          await loadData();
+        }
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function openEditAbsensi(rowIndex) {
@@ -914,7 +1064,10 @@
         row_index: Number(rowIndex)
       });
       alert(res.message);
-      if (res.status === "ok") await loadData();
+      if (res.status === "ok") {
+        SELECTED_ROWS.delete(Number(rowIndex));
+        await loadData();
+      }
     }
 
     function populateIzinNames() {
@@ -1133,6 +1286,7 @@
         badge.className = "px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium";
         btn.textContent = "Login PIN";
       }
+      SELECTED_ROWS.clear();
       renderDashboard();
       renderIzinTable();
     }
@@ -1330,7 +1484,8 @@
           TOLERANSI_AMTSILATI: document.getElementById("setTolAmtsilati").value,
           JAM_MASUK_ITQ: normalizeTimeHHmm(document.getElementById("setJamITQ").value),
           TOLERANSI_ITQ: document.getElementById("setTolITQ").value,
-          BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value
+          BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value,
+          BATAS_HARI_DASHBOARD: document.getElementById("setBatasHari").value
         };
 
         const newAdminPin = document.getElementById("setNewAdminPin").value.trim();
