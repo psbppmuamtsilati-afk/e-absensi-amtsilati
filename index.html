@@ -3,183 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Absensi Asatidz Terpadu</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <title>E-Absensi Asatidz Terpadu — Sukolilo, Jabung, Malang</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    .nav-active {
-      background: linear-gradient(90deg, #059669 0%, #047857 100%);
-      color: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 6px 16px -6px rgba(5, 150, 105, 0.55);
-    }
-    #reader video { border-radius: 14px; width: 100% !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .nav-item.active { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
+    @media print { aside, header, .no-print { display: none !important; } }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col md:flex-row">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row">
 
-  <!-- TOPBAR MOBILE -->
-  <header class="md:hidden bg-emerald-950 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow">
+  <!-- MOBILE TOPBAR -->
+  <header class="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-lg bg-emerald-800 border border-emerald-700 flex items-center justify-center overflow-hidden flex-shrink-0">
-        <img id="mobileLogoImg" alt="Logo" class="w-full h-full object-contain hidden" />
-        <i id="mobileLogoIcon" class="fa-solid fa-mosque text-emerald-300"></i>
-      </div>
+      <img id="mobileLogo" alt="Logo" class="w-9 h-9 rounded-xl object-cover border hidden" />
+      <div id="mobileLogoFallback" class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm">EA</div>
       <div class="truncate">
-        <div id="mobileNamaLembaga" class="text-sm font-bold truncate">E-ABSENSI ASATIDZ</div>
-        <div class="text-[11px] text-emerald-300">Sistem Absensi Pesantren</div>
+        <p id="mobileTitle" class="font-bold text-sm truncate">E-Absensi Asatidz</p>
+        <p id="mobileRoleBadge" class="text-[11px] text-teal-700 font-semibold">Mode Tamu</p>
       </div>
     </div>
-    <button onclick="toggleSidebar(true)" class="p-2 rounded-lg bg-emerald-900 hover:bg-emerald-800">
-      <i class="fa-solid fa-bars text-lg"></i>
-    </button>
+    <button onclick="toggleSidebar()" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-white">Menu</button>
   </header>
 
-  <!-- BACKDROP MOBILE -->
-  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-black/50 z-30 md:hidden"></div>
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-  <!-- SIDEBAR KIRI MODERN -->
-  <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-72 bg-emerald-950 text-emerald-50 flex-shrink-0 flex flex-col shadow-2xl z-40 -translate-x-full md:translate-x-0 transition-transform duration-200">
-    <div class="p-5 border-b border-emerald-800/80 bg-gradient-to-b from-emerald-900/70 to-transparent">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-12 h-12 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-inner flex-shrink-0">
-            <img id="sidebarLogoImg" alt="Logo Pesantren" class="w-full h-full object-contain hidden" />
-            <i id="sidebarLogoIcon" class="fa-solid fa-mosque text-emerald-800 text-xl"></i>
-          </div>
-          <div class="min-w-0">
-            <h1 id="namaLembagaSidebar" class="font-bold text-sm leading-snug truncate">E-ABSENSI ASATIDZ</h1>
-            <p id="subtitleLembagaSidebar" class="text-[11px] text-emerald-300 truncate">Binnadzhor • Amtsilati • ITQ</p>
-          </div>
-        </div>
-        <button onclick="toggleSidebar(false)" class="md:hidden text-emerald-300 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r flex flex-col transition-transform -translate-x-full lg:translate-x-0 shrink-0">
+    <div class="p-5 border-b flex items-center gap-3">
+      <img id="sidebarLogo" alt="Logo" class="w-12 h-12 rounded-2xl object-cover border hidden shrink-0" />
+      <div id="sidebarLogoFallback" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">EA</div>
+      <div class="min-w-0">
+        <h1 id="sidebarTitle" class="font-extrabold text-sm text-slate-900 truncate">PP. MIFTAHUL ULUM AMTSILATI</h1>
+        <p id="sidebarSubtitle" class="text-xs text-slate-500 truncate">Binnadzhor • Amtsilati • ITQ</p>
       </div>
     </div>
 
-    <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
-      <div class="px-3 pt-1 pb-1.5 text-[10px] uppercase tracking-widest text-emerald-400/90 font-semibold">Umum</div>
-      <button onclick="showTab('dashboard')" id="btn-dashboard" class="nav-btn nav-active w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 transition">
-        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dasbor & Rekap
-      </button>
-      <button onclick="showTab('izin')" id="btn-izin" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-envelope-open-text w-5 text-center"></i> Form Perizinan
-      </button>
+    <div class="px-5 py-3 bg-teal-50 border-b flex items-center justify-between">
+      <div>
+        <p class="text-[10px] uppercase font-bold text-teal-800">Akses</p>
+        <p id="roleDisplay" class="text-xs font-bold text-slate-900">Mode Tamu</p>
+      </div>
+      <div class="text-right">
+        <p id="liveClock" class="text-sm font-extrabold text-teal-700 tabular-nums">--:--:--</p>
+        <p class="text-[10px] text-slate-500">WIB • Jabung</p>
+      </div>
+    </div>
 
-      <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-widest text-emerald-400/90 font-semibold">Operasional (PIN Admin)</div>
-      <button onclick="showTab('scan', 'ADMIN')" id="btn-scan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-qrcode w-5 text-center"></i> Scan QR Kamera
-      </button>
-      <button onclick="showTab('manual', 'ADMIN')" id="btn-manual" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-pen-to-square w-5 text-center"></i> Input Manual
-      </button>
-      <button onclick="showTab('sisa', 'ADMIN')" id="btn-sisa" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-user-clock w-5 text-center"></i> Belum Absen / Sisa
-      </button>
-      <button onclick="showTab('asatidz', 'ADMIN')" id="btn-asatidz" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-users w-5 text-center"></i> Data & QR Asatidz
-      </button>
-      <button onclick="showTab('verifikasi', 'ADMIN')" id="btn-verifikasi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-check-double w-5 text-center"></i> Verifikasi Izin
-      </button>
+    <nav class="p-3 space-y-1 flex-1 overflow-y-auto text-sm font-semibold">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Dashboard</button>
+      <button onclick="switchTab('izin-form')" data-tab="izin-form" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Form Perizinan</button>
+      <button onclick="switchTab('unduh')" data-tab="unduh" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Download &amp; APK</button>
 
-      <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold">Super Admin</div>
-      <button onclick="showTab('pengaturan', 'SUPER_ADMIN')" id="btn-pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm flex items-center gap-3 hover:bg-emerald-900/80 transition">
-        <i class="fa-solid fa-shield-halved w-5 text-center text-amber-300"></i> Pengaturan Super Admin
-      </button>
+      <div class="pt-3 pb-1 px-3 text-[10px] uppercase text-slate-400">Pengurus (PIN)</div>
+      <button onclick="switchTab('scan')" data-tab="scan" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Scan QR Kamera</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
+      <button onclick="switchTab('manual')" data-tab="manual" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Input Manual</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
+      <button onclick="switchTab('sisa')" data-tab="sisa" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Belum Scan / Sisa</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
+      <button onclick="switchTab('asatidz')" data-tab="asatidz" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Data &amp; Kartu QR</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
+      <button onclick="switchTab('verifikasi-izin')" data-tab="verifikasi-izin" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Verifikasi Izin</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] uppercase text-slate-400">Super Admin</div>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Pengaturan</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">SUPER</span></button>
     </nav>
 
-    <div class="p-4 border-t border-emerald-800/80 bg-emerald-950/60 space-y-2.5">
-      <div class="flex items-center justify-between text-xs">
-        <span id="roleStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium">
-          <i class="fa-solid fa-lock mr-1"></i>Tamu
-        </span>
-        <button onclick="toggleAuth()" id="authActionBtn" class="text-emerald-300 hover:text-white underline font-semibold">
-          Login PIN
-        </button>
-      </div>
-      <div id="jamResmiMini" class="text-[11px] text-emerald-300/80 leading-relaxed">
-        Memuat jam resmi...
-      </div>
+    <div class="p-4 border-t space-y-2">
+      <button id="installAppBtn" onclick="installPwa()" class="w-full py-2 rounded-xl border border-teal-700 text-teal-800 text-xs font-bold hidden">Install Aplikasi (PWA)</button>
+      <button id="authBtn" onclick="openPinModal()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold">Masuk Pengurus (PIN)</button>
+      <button id="logoutBtn" onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-800 text-sm font-bold hidden">Keluar ke Tamu</button>
     </div>
   </aside>
 
-  <!-- KONTEN UTAMA -->
-  <main class="flex-1 p-4 md:p-7 overflow-y-auto">
-    <div id="loadingBanner" class="hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
-      <i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke Google Sheets...
-    </div>
+  <!-- MAIN -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium no-print"></div>
 
-    <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-content space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">Rekap Absensi Asatidz</h2>
-          <p class="text-sm text-slate-500">Data real-time WIB (<span id="todayLabelWIB">-</span>)</p>
+          <h2 class="text-2xl font-extrabold text-slate-900">Dashboard Absensi Asatidz</h2>
+          <p id="todayDateLabel" class="text-sm text-slate-500">Memuat...</p>
         </div>
-        <button onclick="loadData()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 w-fit shadow-sm">
-          <i class="fa-solid fa-rotate"></i> Refresh Data
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <p class="text-xs text-slate-500 font-medium">Total Asatidz</p>
-          <p class="text-2xl font-bold text-emerald-700 mt-1" id="statTotalAsatidz">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <p class="text-xs text-slate-500 font-medium">Hadir Hari Ini</p>
-          <p class="text-2xl font-bold text-blue-600 mt-1" id="statHadirHariIni">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <p class="text-xs text-slate-500 font-medium">Terlambat Hari Ini</p>
-          <p class="text-2xl font-bold text-amber-600 mt-1" id="statTerlambat">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <p class="text-xs text-slate-500 font-medium">Izin Menunggu ACC</p>
-          <p class="text-2xl font-bold text-rose-600 mt-1" id="statIzinPending">0</p>
+        <div class="flex gap-2 no-print">
+          <button onclick="exportAbsensiCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download CSV</button>
+          <button onclick="loadData()" class="px-4 py-2 rounded-xl bg-white border text-xs font-bold">Refresh</button>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-semibold text-slate-700">Riwayat Absensi</h3>
-            <p id="editHintText" class="text-xs text-slate-400">Default menampilkan 1 bulan terakhir. Pilih bulan tertentu untuk melihat arsip bulan lalu.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="filterBulanDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="ALL">1 Bulan Terakhir (Default)</option>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-slate-500 font-semibold">Total Asatidz</p><p id="statTotal" class="text-2xl font-extrabold mt-1">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-emerald-700 font-semibold">Hadir Hari Ini</p><p id="statHadir" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-amber-700 font-semibold">Terlambat Hari Ini</p><p id="statTerlambat" class="text-2xl font-extrabold text-amber-700 mt-1">0</p></div>
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-rose-700 font-semibold">Izin Menunggu</p><p id="statIzinPending" class="text-2xl font-extrabold text-rose-700 mt-1">0</p></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border overflow-hidden">
+        <div class="px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold">Riwayat Absensi</span>
+          <div class="flex flex-wrap gap-2">
+            <select id="filterKategoriDash" onchange="renderDashboard()" class="border rounded-xl px-3 py-1.5 text-xs bg-white font-semibold">
+              <option value="ALL">Semua Unit</option>
+              <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+              <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+              <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
             </select>
-            <select id="filterKategoriDashboard" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="ALL">Semua Kategori</option>
-              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-            </select>
-            <button id="bulkDeleteBtn" onclick="bulkDeleteAbsensi()" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-50">
-              <i class="fa-solid fa-trash-can"></i> Hapus Terpilih (<span id="selectedCountLabel">0</span>)
-            </button>
+            <button id="bulkDelBtn" onclick="bulkDeleteAbsensi()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus (<span id="selCount">0</span>)</button>
           </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th id="thSelectAbsensi" class="px-3 py-3 w-10 hidden">
-                  <input type="checkbox" id="selectAllAbsensi" onchange="toggleSelectAllAbsensi(this.checked)" class="w-4 h-4 accent-rose-600" title="Pilih semua di tampilan ini" />
-                </th>
-                <th class="px-4 py-3">Hari & Tanggal</th>
-                <th class="px-4 py-3">Jam</th>
-                <th class="px-4 py-3">Nama Asatidz</th>
-                <th class="px-4 py-3">Kategori</th>
-                <th class="px-4 py-3">Status & Keterlambatan</th>
-                <th class="px-4 py-3">Metode</th>
-                <th id="thAksiAbsensi" class="px-4 py-3 hidden">Aksi</th>
+                <th id="thCheck" class="px-3 py-3 hidden"><input type="checkbox" onchange="toggleAllRows(this.checked)" /></th>
+                <th class="px-4 py-3">Tanggal &amp; Jam</th><th class="px-4 py-3">ID &amp; Nama</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Metode</th>
+                <th id="thAksi" class="px-4 py-3 hidden">Aksi</th>
               </tr>
             </thead>
             <tbody id="tbodyAbsensi" class="divide-y divide-slate-100"></tbody>
@@ -188,1588 +131,451 @@
       </div>
     </section>
 
-    <!-- TAB 2: PERIZINAN -->
-    <section id="tab-izin" class="tab-content hidden max-w-xl">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-bold text-slate-800 mb-1">Formulir Pengajuan Izin</h2>
-        <p class="text-sm text-slate-500 mb-5">Asatidz mengajukan izin di sini; persetujuan (ACC) hanya oleh Admin pemilik PIN.</p>
+    <!-- DOWNLOAD & APK -->
+    <section id="tab-unduh" class="hidden space-y-5 max-w-3xl">
+      <div>
+        <h2 class="text-2xl font-extrabold">Download Aplikasi &amp; Berkas Sumber</h2>
+        <p class="text-sm text-slate-500">Unduh berkas aplikasi langsung dari browser atau build APK Android gratis via PWABuilder.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-slate-900">1. Aplikasi Web (`index.html`)</h3>
+          <p class="text-xs text-slate-500">Siap diunggah ke GitHub Pages untuk akses HTTPS &amp; install PWA.</p>
+          <button onclick="downloadCurrentHtml()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-bold">Download index.html</button>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-slate-900">2. Rekap Absensi (`.csv`)</h3>
+          <p class="text-xs text-slate-500">Ekspor seluruh data absensi yang sedang tampil ke Excel/Spreadsheet.</p>
+          <button onclick="exportAbsensiCsv()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download Rekap CSV</button>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-slate-900">3. Install di HP (PWA)</h3>
+          <p class="text-xs text-slate-500">Buka halaman ini di Chrome Android lalu pilih <em>Add to Home screen</em>.</p>
+          <button onclick="installPwa()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Install Sekarang</button>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border space-y-3">
+          <h3 class="font-bold text-slate-900">4. Buat APK Android (PWABuilder)</h3>
+          <p class="text-xs text-slate-500">Masukkan URL GitHub Pages Anda ke PWABuilder untuk mengunduh paket APK/AAB.</p>
+          <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener" class="block text-center w-full py-2.5 rounded-xl border border-teal-700 text-teal-800 text-xs font-bold">Buka PWABuilder.com</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- IZIN FORM -->
+    <section id="tab-izin-form" class="hidden max-w-xl">
+      <div class="bg-white p-6 rounded-2xl border">
+        <h2 class="text-xl font-bold mb-4">Form Pengajuan Izin</h2>
         <form onsubmit="submitIzin(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Kategori</label>
-            <select id="izinKategori" onchange="populateIzinNames()" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Nama Asatidz</label>
-            <select id="izinNama" required class="w-full border rounded-xl px-3 py-2 text-sm"></select>
-          </div>
+          <select id="izinKategori" onchange="populateIzinNames()" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
+          </select>
+          <select id="izinNama" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select>
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-sm font-medium mb-1">Tanggal Izin</label>
-              <input type="date" id="izinTanggal" required class="w-full border rounded-xl px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Jenis</label>
-              <select id="izinJenis" class="w-full border rounded-xl px-3 py-2 text-sm">
-                <option value="IZIN">IZIN</option>
-                <option value="SAKIT">SAKIT</option>
-                <option value="DINAS LUAR">DINAS LUAR</option>
-              </select>
-            </div>
+            <input type="date" id="izinTanggal" required class="border rounded-xl px-3 py-2 text-sm" />
+            <select id="izinJenis" class="border rounded-xl px-3 py-2 text-sm bg-white"><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="DINAS LUAR">DINAS LUAR</option></select>
           </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Alasan Lengkap</label>
-            <textarea id="izinAlasan" rows="3" required placeholder="Tuliskan alasan izin..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
-          </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">
-            <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan Izin
-          </button>
+          <textarea id="izinAlasan" rows="3" required placeholder="Alasan izin..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">Kirim Izin</button>
         </form>
       </div>
     </section>
 
-    <!-- TAB 3: SCAN QR -->
-    <section id="tab-scan" class="tab-content hidden max-w-lg mx-auto">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-center space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Scan QR Absensi Asatidz</h2>
-        <p class="text-sm text-slate-500">Arahkan kamera HP ke Kartu QR Asatidz. Keterlambatan dihitung otomatis dari jam resmi + toleransi.</p>
-        <div id="reader" class="w-full bg-slate-900 rounded-xl overflow-hidden min-h-[260px]"></div>
+    <!-- SCAN QR -->
+    <section id="tab-scan" class="hidden max-w-lg mx-auto">
+      <div class="bg-white p-5 rounded-2xl border text-center space-y-4">
+        <h2 class="text-xl font-bold">Scan QR Absensi</h2>
+        <div id="qr-reader" class="w-full bg-slate-900 rounded-xl min-h-[260px]"></div>
         <div class="flex justify-center gap-3">
-          <button onclick="startScanner()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-medium">
-            <i class="fa-solid fa-camera mr-1"></i> Mulai Kamera
-          </button>
-          <button onclick="stopScanner()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
-            <i class="fa-solid fa-stop mr-1"></i> Berhenti
-          </button>
+          <button onclick="startScanner()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold">Mulai Kamera</button>
+          <button onclick="stopScanner()" class="px-4 py-2 rounded-xl bg-slate-200 text-sm font-bold">Berhenti</button>
         </div>
-        <div id="scanResultBox" class="hidden p-4 rounded-xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
+        <div id="scanResult" class="p-3 rounded-xl bg-slate-50 border text-sm font-semibold">Menunggu scan...</div>
       </div>
     </section>
 
-    <!-- TAB 4: INPUT MANUAL -->
-    <section id="tab-manual" class="tab-content hidden max-w-xl">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-bold text-slate-800 mb-4">Input Absensi Manual</h2>
+    <!-- MANUAL -->
+    <section id="tab-manual" class="hidden max-w-xl">
+      <div class="bg-white p-6 rounded-2xl border">
+        <h2 class="text-xl font-bold mb-4">Input Absensi Manual</h2>
         <form onsubmit="submitManual(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Pilih Asatidz</label>
-            <select id="manualAsatidz" required class="w-full border rounded-xl px-3 py-2 text-sm"></select>
+          <select id="manualAsatidz" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <div class="grid grid-cols-2 gap-3">
+            <select id="manualStatus" class="border rounded-xl px-3 py-2 text-sm bg-white"><option value="HADIR">HADIR</option><option value="TERLAMBAT">TERLAMBAT</option><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="ALPA">ALPA</option></select>
+            <input type="number" min="0" id="manualMenit" placeholder="Menit terlambat" class="border rounded-xl px-3 py-2 text-sm" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-sm font-medium mb-1">Status Kehadiran</label>
-              <select id="manualStatus" onchange="toggleManualLateInput()" class="w-full border rounded-xl px-3 py-2 text-sm">
-                <option value="HADIR">HADIR</option>
-                <option value="TERLAMBAT">TERLAMBAT</option>
-                <option value="IZIN">IZIN</option>
-                <option value="SAKIT">SAKIT</option>
-                <option value="ALPA">ALPA</option>
-              </select>
-            </div>
-            <div id="manualLateWrap" class="hidden">
-              <label class="block text-sm font-medium mb-1">Menit Terlambat (Opsional)</label>
-              <input type="number" min="0" id="manualMenit" placeholder="0 = hitung otomatis" class="w-full border rounded-xl px-3 py-2 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Keterangan (Opsional)</label>
-            <input type="text" id="manualKet" placeholder="Catatan tambahan..." class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl">Simpan Absensi</button>
+          <input type="text" id="manualKet" placeholder="Keterangan..." class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">Simpan</button>
         </form>
       </div>
     </section>
 
-    <!-- TAB 5: BELUM ABSEN / SISA -->
-    <section id="tab-sisa" class="tab-content hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold text-slate-800">Daftar Sisa Belum Ter-scan & Belum Terverifikasi Izin</h2>
-            <p class="text-sm text-slate-500">Pilih tanggal dan kategori, lalu tetapkan status <b>ALPA</b>, <b>IZIN</b>, atau <b>SAKIT</b> untuk yang belum tercatat.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="setAllSisaStatus('ALPA')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-2 rounded-xl text-xs font-semibold">Semua ALPA</button>
-            <button onclick="setAllSisaStatus('IZIN')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-2 rounded-xl text-xs font-semibold">Semua IZIN</button>
-            <button onclick="saveBatchSisa()" id="saveBatchSisaBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow">
-              <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Status Sisa
-            </button>
-          </div>
+    <!-- SISA -->
+    <section id="tab-sisa" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-2xl border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold">Belum Ter-scan / Sisa</h2>
+          <button onclick="saveBatchSisa()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Simpan Status Sisa</button>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium mb-1">Tanggal</label>
-            <input type="date" id="sisaTanggal" onchange="renderSisaTable()" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Kategori</label>
-            <select id="sisaKategori" onchange="renderSisaTable()" class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-            </select>
-          </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="date" id="sisaTanggal" onchange="renderSisa()" class="border rounded-xl px-3 py-2 text-sm" />
+          <select id="sisaKategori" onchange="renderSisa()" class="border rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+            <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+            <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
+          </select>
         </div>
-
         <div class="overflow-x-auto border rounded-xl">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-              <tr>
-                <th class="px-4 py-3 w-12">Pilih</th>
-                <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Nama Asatidz</th>
-                <th class="px-4 py-3">Info Izin</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Catatan</th>
-              </tr>
-            </thead>
-            <tbody id="tbodySisa" class="divide-y divide-slate-100"></tbody>
-          </table>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Pilih</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Status</th></tr></thead><tbody id="tbodySisa" class="divide-y"></tbody></table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 6: DATA & QR -->
-    <section id="tab-asatidz" class="tab-content hidden space-y-5">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <h2 class="text-lg font-bold text-slate-800 mb-3">Tambah Asatidz Baru</h2>
-        <form onsubmit="addAsatidz(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input type="text" id="newNama" required placeholder="Nama Lengkap" class="border rounded-xl px-3 py-2 text-sm" />
-          <select id="newKategori" class="border rounded-xl px-3 py-2 text-sm">
-            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-          </select>
-          <input type="text" id="newWa" placeholder="No WA (628...)" class="border rounded-xl px-3 py-2 text-sm" />
-          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 rounded-xl text-sm">
-            <i class="fa-solid fa-plus mr-1"></i> Tambah
-          </button>
-        </form>
-      </div>
+    <!-- ASATIDZ -->
+    <section id="tab-asatidz" class="hidden space-y-5">
+      <form onsubmit="addAsatidz(event)" class="bg-white p-5 rounded-2xl border grid sm:grid-cols-4 gap-3">
+        <input id="newNama" required placeholder="Nama Asatidz *" class="border rounded-xl px-3 py-2 text-sm" />
+        <select id="newKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="ASATIDZ BINNADZHOR SUBUH">ASATIDZ BINNADZHOR SUBUH</option>
+          <option value="ASATIDZ AMTSILATI">ASATIDZ AMTSILATI</option>
+          <option value="ASATIDZ ITQ">ASATIDZ ITQ</option>
+        </select>
+        <input id="newWa" placeholder="No WA (628...)" class="border rounded-xl px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-xl bg-teal-700 text-white font-bold text-sm">+ Tambah</button>
+      </form>
+      <div id="asatidzCards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 class="font-semibold text-slate-700">Daftar Asatidz & Kartu QR</h3>
-          <select id="filterKategoriAsatidz" onchange="renderAsatidzTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white">
-            <option value="ALL">Semua Kategori</option>
-            <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-            <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-            <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-          </select>
-        </div>
+    <!-- VERIFIKASI IZIN -->
+    <section id="tab-verifikasi-izin" class="hidden">
+      <div class="bg-white rounded-2xl border overflow-hidden">
+        <div class="px-5 py-4 border-b font-bold">Verifikasi Perizinan</div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-              <tr>
-                <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Nama</th>
-                <th class="px-4 py-3">Kategori</th>
-                <th class="px-4 py-3">No. WA</th>
-                <th class="px-4 py-3">Aksi QR</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyAsatidz" class="divide-y divide-slate-100"></tbody>
-          </table>
+          <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-xs uppercase"><tr><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Alasan</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr></thead><tbody id="tbodyIzin" class="divide-y"></tbody></table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 7: VERIFIKASI IZIN -->
-    <section id="tab-verifikasi" class="tab-content hidden">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200">
-          <h2 class="text-lg font-bold text-slate-800">Verifikasi Pengajuan Izin</h2>
-          <p class="text-xs text-slate-500">Hanya pemilik PIN Admin / Super Admin yang dapat menyetujui, menolak, atau menghapus izin.</p>
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="hidden max-w-2xl">
+      <form onsubmit="saveSettings(event)" class="bg-white p-6 rounded-2xl border space-y-4">
+        <h2 class="text-xl font-bold">Pengaturan Super Admin</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="setNama" required placeholder="Nama Lembaga" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="setSubtitle" placeholder="Subtitle" class="border rounded-xl px-3 py-2 text-sm" />
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-              <tr>
-                <th class="px-4 py-3">Tanggal Izin</th>
-                <th class="px-4 py-3">Nama / Kategori</th>
-                <th class="px-4 py-3">Jenis & Alasan</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Keputusan</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyIzin" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <input id="setLogoUrl" placeholder="URL HTTPS / Data URL Logo" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="border rounded-xl p-3 space-y-1"><p class="text-xs font-bold">Binnadzhor</p><input id="setJamBin" type="time" class="w-full border rounded px-2 py-1 text-sm" /><input id="setTolBin" type="number" class="w-full border rounded px-2 py-1 text-sm" /></div>
+          <div class="border rounded-xl p-3 space-y-1"><p class="text-xs font-bold">Amtsilati</p><input id="setJamAmt" type="time" class="w-full border rounded px-2 py-1 text-sm" /><input id="setTolAmt" type="number" class="w-full border rounded px-2 py-1 text-sm" /></div>
+          <div class="border rounded-xl p-3 space-y-1"><p class="text-xs font-bold">ITQ</p><input id="setJamItq" type="time" class="w-full border rounded px-2 py-1 text-sm" /><input id="setTolItq" type="number" class="w-full border rounded px-2 py-1 text-sm" /></div>
         </div>
-      </div>
-    </section>
-
-    <!-- TAB 8: PENGATURAN SUPER ADMIN -->
-    <section id="tab-pengaturan" class="tab-content hidden max-w-2xl">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-slate-800">Pengaturan Super Admin</h2>
-            <p class="text-sm text-slate-500">Kelola identitas pesantren, logo, jam resmi, toleransi keterlambatan, PIN, dan cetak QR A4.</p>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">SUPER ADMIN</span>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="setPinAdmin" type="password" placeholder="PIN Admin Baru (opsional)" class="border rounded-xl px-3 py-2 text-sm" />
+          <input id="setPinSuper" type="password" placeholder="PIN Super Admin Baru (opsional)" class="border rounded-xl px-3 py-2 text-sm" />
         </div>
-
-        <form onsubmit="saveSettings(event)" class="space-y-5">
-          <div class="space-y-3">
-            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Identitas & Logo Pesantren</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium mb-1">Nama Pesantren / Lembaga</label>
-                <input type="text" id="setNamaLembaga" required class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Subtitle Unit</label>
-                <input type="text" id="setSubtitleLembaga" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="w-16 h-16 rounded-xl bg-white border flex items-center justify-center overflow-hidden flex-shrink-0">
-                <img id="previewLogoImg" alt="Preview Logo" class="w-full h-full object-contain hidden" />
-                <i id="previewLogoIcon" class="fa-solid fa-mosque text-2xl text-emerald-700"></i>
-              </div>
-              <div class="flex-1 space-y-2 w-full">
-                <div class="flex flex-wrap gap-2">
-                  <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
-                    <i class="fa-solid fa-upload mr-1"></i> Upload Logo (Otomatis Kompres)
-                    <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
-                  </label>
-                  <button type="button" onclick="clearLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium">
-                    Hapus Logo
-                  </button>
-                </div>
-                <input type="text" id="setLogoUrl" placeholder="Atau tempel URL gambar HTTPS" oninput="syncLogoPreview()" class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Jam Masuk Resmi & Toleransi Keterlambatan</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                <div class="text-xs font-bold text-emerald-800">1. Binnadzhor Subuh</div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
-                  <input type="time" id="setJamBinnadzhor" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
-                  <input type="number" min="0" id="setTolBinnadzhor" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                <div class="text-xs font-bold text-emerald-800">2. Amtsilati</div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
-                  <input type="time" id="setJamAmtsilati" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
-                  <input type="number" min="0" id="setTolAmtsilati" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                <div class="text-xs font-bold text-emerald-800">3. ITQ</div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Jam Resmi</label>
-                  <input type="time" id="setJamITQ" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-500 mb-0.5">Toleransi (menit)</label>
-                  <input type="number" min="0" id="setTolITQ" required class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Keamanan PIN & Rekap</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs font-medium mb-1">PIN Admin Baru</label>
-                <input type="password" id="setNewAdminPin" placeholder="Kosongkan jika tetap" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">PIN Super Admin Baru</label>
-                <input type="password" id="setNewSuperPin" placeholder="Kosongkan jika tetap" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Batas Baris Tabel</label>
-                <input type="number" min="20" max="1000" id="setBatasRekap" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Batas Hari Dasbor</label>
-                <input type="number" min="7" max="365" id="setBatasHari" class="w-full border rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" id="saveSettingsBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl shadow disabled:opacity-60">
-            <i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Pengaturan Super Admin
-          </button>
-        </form>
-
-        <!-- EXPORT PNG KARTU QR MASSAL A4 -->
-        <div class="pt-5 border-t border-slate-200 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
-                <i class="fa-solid fa-print text-emerald-700 mr-1"></i> Export PNG Kartu QR Massal (Kertas A4)
-              </h3>
-              <p class="text-xs text-slate-500">Rangkum semua asatidz ke lembar PNG siap cetak A4 (6 atau 8 kartu per lembar).</p>
-            </div>
-            <span id="qrExportStatus" class="text-xs font-semibold text-emerald-700"></span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="qrExportKategori" class="border rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="ALL">Semua Kategori</option>
-              <option value="ASATIDZ BINNADZHOR SUBUH">1. ASATIDZ BINNADZHOR SUBUH</option>
-              <option value="ASATIDZ AMTSILATI">2. ASATIDZ AMTSILATI</option>
-              <option value="ASATIDZ ITQ">3. ASATIDZ ITQ</option>
-            </select>
-            <select id="qrExportLayout" class="border rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="6">6 Kartu / A4 (2x3)</option>
-              <option value="8" selected>8 Kartu / A4 (2x4)</option>
-            </select>
-            <button type="button" onclick="exportAllQrSheetsPng()" id="exportQrBtn"
-              class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60">
-              <i class="fa-solid fa-file-image"></i> Download PNG A4
-            </button>
-          </div>
-
-          <div id="qrBatchTemp" class="hidden"></div>
-        </div>
-      </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-700 text-white font-bold text-sm">Simpan Pengaturan</button>
+      </form>
     </section>
   </main>
 
-  <!-- MODAL EDIT ABSENSI (PIN ADMIN) -->
-  <div id="editAbsensiModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b pb-3">
-        <div>
-          <h3 class="font-bold text-lg text-slate-800">Edit Hasil Absensi</h3>
-          <p class="text-xs text-slate-500" id="editAbsensiMeta">-</p>
-        </div>
-        <button onclick="closeEditAbsensiModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form onsubmit="submitEditAbsensi(event)" class="space-y-3">
-        <input type="hidden" id="editRowIndex" />
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium mb-1">Tanggal</label>
-            <input type="date" id="editTanggal" required class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Jam (HH:mm:ss)</label>
-            <input type="text" id="editJam" required class="w-full border rounded-xl px-3 py-2 text-sm font-mono" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium mb-1">Status</label>
-            <select id="editStatus" onchange="toggleEditLateInput()" class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="HADIR">HADIR</option>
-              <option value="TERLAMBAT">TERLAMBAT</option>
-              <option value="IZIN">IZIN</option>
-              <option value="SAKIT">SAKIT</option>
-              <option value="ALPA">ALPA</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Metode</label>
-            <select id="editMetode" class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="SCAN_QR">SCAN_QR</option>
-              <option value="MANUAL">MANUAL</option>
-              <option value="REKAP_SISA">REKAP_SISA</option>
-            </select>
-          </div>
-        </div>
-        <div id="editLateWrap" class="hidden">
-          <label class="block text-xs font-medium mb-1">Menit Terlambat</label>
-          <input type="number" min="0" id="editMenit" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium mb-1">Keterangan</label>
-          <input type="text" id="editKeterangan" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeEditAbsensiModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-xl text-sm font-medium">Batal</button>
-          <button type="submit" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-sm font-semibold">Simpan Perubahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL QR -->
-  <div id="qrModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
-      <h3 class="font-bold text-lg text-slate-800" id="qrModalName">Nama Asatidz</h3>
-      <p class="text-xs text-slate-500" id="qrModalMeta">Kategori • ID</p>
-      <div id="qrContainer" class="flex justify-center p-3 bg-white border rounded-xl"></div>
-      <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="w-full bg-slate-800 text-white py-2 rounded-xl text-sm font-medium">Tutup</button>
-    </div>
-  </div>
-
-  <!-- MODAL PIN -->
-  <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
-      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-shield-halved"></i>
-      </div>
-      <div>
-        <h3 class="font-bold text-lg text-slate-800" id="pinModalTitle">Masukkan PIN</h3>
-        <p class="text-xs text-slate-500" id="pinModalDesc">Admin: 123456 • Super Admin: 999888</p>
-      </div>
-      <input type="password" id="inputPinField" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest" />
+  <!-- PIN MODAL -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="text-lg font-extrabold">Masuk PIN</h3>
+      <input id="pinInput" type="password" placeholder="••••••" class="w-full border rounded-xl px-4 py-2.5 text-center font-bold tracking-widest" />
       <div class="flex gap-2">
-        <button onclick="closePinModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded-xl text-sm font-medium">Batal</button>
-        <button onclick="submitPinLogin()" class="flex-1 bg-emerald-700 text-white py-2 rounded-xl text-sm font-medium">Masuk</button>
+        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 font-bold text-sm">Batal</button>
+        <button onclick="submitPin()" class="flex-1 py-2.5 rounded-xl bg-teal-700 text-white font-bold text-sm">Masuk</button>
       </div>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxIxqxUKxaES9bvT9Q2k3zK9AMgIZ0ywpPldVPpRhN4idD9oORtBliE5t2gVARDUBz2Lw/exec";
-    const TIMEZONE = "Asia/Jakarta";
-    const MAX_LOGO_CHARS = 48000;
+    // Ganti dengan URL Web App hasil Deploy Code.gs Anda
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzt5f0WLultMyEJxfoMQAWSbO58a1bdP94QqZM0gfZ3KT6oxhcIORtUCzu0rYyX9AAm/exec";
 
     let STATE = { asatidz: [], absensi: [], perizinan: [], settings: {} };
-    let AUTH = {
-      pin: sessionStorage.getItem("auth_pin") || "",
-      role: sessionStorage.getItem("auth_role") || ""
-    };
-    let SELECTED_ROWS = new Set();
-    let pendingAuth = null;
-    let html5QrCode = null;
-    let isScanning = false;
+    let AUTH = { pin: sessionStorage.getItem("auth_pin") || "", role: sessionStorage.getItem("auth_role") || "" };
+    let SELECTED = new Set();
+    let html5Qr = null, pendingTab = null, deferredInstallPrompt = null;
 
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("-translate-x-full", !open);
-      document.getElementById("sidebarBackdrop").classList.toggle("hidden", !open);
+    function applyManifest() {
+      const manifest = {
+        name: STATE.settings?.NAMA_LEMBAGA || "E-Absensi Asatidz",
+        short_name: "E-Absensi",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f766e",
+        theme_color: "#0f766e"
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+      document.getElementById("pwaManifestLink").href = url;
     }
 
-    function normalizeTimeHHmm(raw) {
-      const m = String(raw || "").trim().match(/(\d{1,2})[:.](\d{2})/);
-      if (!m) return "00:00";
-      return `${String(Math.min(23, Number(m[1]))).padStart(2, "0")}:${String(Math.min(59, Number(m[2]))).padStart(2, "0")}`;
-    }
-
-    function getTodayWIB() {
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(new Date());
-    }
-
-    function getCutoffDateWIB(daysBack = 30) {
-      const d = new Date();
-      d.setDate(d.getDate() - Math.max(1, Number(daysBack || 30)));
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(d);
-    }
-
-    function formatTanggalIndo(dateStr) {
-      if (!dateStr) return "-";
-      const clean = String(dateStr).trim();
-      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      const dateObj = match
-        ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-        : new Date(clean);
-      if (Number.isNaN(dateObj.getTime())) return clean;
-      return new Intl.DateTimeFormat("id-ID", {
-        timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "short", year: "numeric"
-      }).format(dateObj);
-    }
-
-    function formatBulanLabel(ym) {
-      const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
-      if (!m) return ym;
-      const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
-      return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(d);
-    }
-
-    function normalizeDateKey(val) {
-      if (!val) return "";
-      const str = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const d = new Date(str);
-      if (Number.isNaN(d.getTime())) return str;
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(d);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      updateAuthUI();
-      const todayWIB = getTodayWIB();
-      document.getElementById("izinTanggal").value = todayWIB;
-      document.getElementById("sisaTanggal").value = todayWIB;
-      document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
-      loadData();
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installAppBtn").classList.remove("hidden");
     });
 
-    function showLoading(show) {
-      document.getElementById("loadingBanner").classList.toggle("hidden", !show);
+    async function installPwa() {
+      if (!deferredInstallPrompt) return showToast("Gunakan menu browser HP: Add to Home screen.");
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    }
+
+    function downloadCurrentHtml() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "index.html"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAbsensiCsv() {
+      if (!STATE.absensi.length) return showToast("Belum ada data absensi.", true);
+      const header = ["TANGGAL", "JAM", "ID_ASATIDZ", "NAMA", "KATEGORI", "STATUS", "MENIT_TERLAMBAT", "METODE", "KETERANGAN"];
+      const lines = [header.join(",")].concat(STATE.absensi.map(r => header.map(h => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "rekap-absensi-asatidz.csv"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white no-print ${isErr ? "bg-rose-700" : "bg-slate-900"}`;
+      el.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar"), bd = document.getElementById("sidebarBackdrop");
+      const open = typeof force === "boolean" ? force : sb.classList.contains("-translate-x-full");
+      sb.classList.toggle("-translate-x-full", !open);
+      bd.classList.toggle("hidden", !open);
+    }
+
+    function isStaff() { return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN"; }
+
+    function switchTab(tab) {
+      const adminTabs = ["scan", "manual", "sisa", "asatidz", "verifikasi-izin"];
+      if (adminTabs.includes(tab) && !isStaff()) { pendingTab = tab; return openPinModal(); }
+      if (tab === "settings" && AUTH.role !== "SUPER_ADMIN") { pendingTab = tab; return openPinModal(); }
+      if (tab !== "scan") stopScanner();
+      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      toggleSidebar(false);
+    }
+
+    function openPinModal() { document.getElementById("pinInput").value = ""; document.getElementById("pinModal").classList.remove("hidden"); document.getElementById("pinModal").classList.add("flex"); }
+    function closePinModal() { document.getElementById("pinModal").classList.add("hidden"); document.getElementById("pinModal").classList.remove("flex"); }
+
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pin: AUTH.pin }, payload)) });
+      return JSON.parse(await res.text());
+    }
+
+    async function submitPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verifyPin", pin }) }).then(r => r.json());
+      if (!res.valid) return showToast(res.message || "PIN salah!", true);
+      AUTH = { pin, role: res.role };
+      sessionStorage.setItem("auth_pin", pin); sessionStorage.setItem("auth_role", res.role);
+      updateAuthUI(); closePinModal(); showToast(res.message);
+      if (pendingTab) { const t = pendingTab; pendingTab = null; switchTab(t); }
+    }
+
+    function logout() { AUTH = { pin: "", role: "" }; sessionStorage.clear(); SELECTED.clear(); updateAuthUI(); switchTab("dashboard"); }
+
+    function updateAuthUI() {
+      const label = AUTH.role || "Mode Tamu";
+      document.getElementById("roleDisplay").textContent = label;
+      document.getElementById("mobileRoleBadge").textContent = label;
+      document.getElementById("authBtn").classList.toggle("hidden", Boolean(AUTH.role));
+      document.getElementById("logoutBtn").classList.toggle("hidden", !AUTH.role);
+      document.getElementById("thCheck").classList.toggle("hidden", !isStaff());
+      document.getElementById("thAksi").classList.toggle("hidden", !isStaff());
+      renderDashboard(); renderIzin();
     }
 
     async function loadData() {
-      showLoading(true);
       try {
-        const res = await fetch(`${API_URL}?action=getAll`);
-        const text = await res.text();
-        const data = JSON.parse(text);
-        if (data.status === "ok") {
-          STATE = data;
-          SELECTED_ROWS.clear();
-          renderAll();
-        } else {
-          alert("Gagal memuat data: " + data.message);
-        }
-      } catch (err) {
-        alert("Error koneksi ke Google Sheets: " + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    async function postAPI(payload) {
-      showLoading(true);
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        return JSON.parse(text);
-      } catch (err) {
-        return { status: "error", message: "Gagal terhubung ke server: " + err.message };
-      } finally {
-        showLoading(false);
-      }
-    }
-
-    function applyBranding(s) {
-      const nama = s.NAMA_LEMBAGA || "E-ABSENSI ASATIDZ";
-      const sub = s.SUBTITLE_LEMBAGA || "Binnadzhor • Amtsilati • ITQ";
-      document.getElementById("namaLembagaSidebar").textContent = nama;
-      document.getElementById("mobileNamaLembaga").textContent = nama;
-      document.getElementById("subtitleLembagaSidebar").textContent = sub;
-
-      const logo = (s.LOGO_URL || "").trim();
-      [
-        ["sidebarLogoImg", "sidebarLogoIcon"],
-        ["mobileLogoImg", "mobileLogoIcon"],
-        ["previewLogoImg", "previewLogoIcon"]
-      ].forEach(([imgId, iconId]) => {
-        const img = document.getElementById(imgId);
-        const icon = document.getElementById(iconId);
-        if (!logo) {
-          img.removeAttribute("src");
-          img.classList.add("hidden");
-          icon.classList.remove("hidden");
-          return;
-        }
-        img.onerror = () => { img.classList.add("hidden"); icon.classList.remove("hidden"); };
-        img.onload = () => { img.classList.remove("hidden"); icon.classList.add("hidden"); };
-        img.src = logo;
-      });
-
-      const jBin = normalizeTimeHHmm(s.JAM_MASUK_BINNADZHOR || "04:45");
-      const jAmt = normalizeTimeHHmm(s.JAM_MASUK_AMTSILATI || "15:30");
-      const jItq = normalizeTimeHHmm(s.JAM_MASUK_ITQ || "19:30");
-
-      document.getElementById("jamResmiMini").innerHTML =
-        `Binnadzhor: <b>${jBin}</b> (+${s.TOLERANSI_BINNADZHOR || 0}m)<br>` +
-        `Amtsilati: <b>${jAmt}</b> (+${s.TOLERANSI_AMTSILATI || 0}m)<br>` +
-        `ITQ: <b>${jItq}</b> (+${s.TOLERANSI_ITQ || 0}m)`;
-    }
-
-    function populateMonthFilter() {
-      const sel = document.getElementById("filterBulanDashboard");
-      const currentVal = sel.value || "ALL";
-      const months = Array.from(new Set(
-        STATE.absensi
-          .map(a => normalizeDateKey(a.TANGGAL).slice(0, 7))
-          .filter(ym => /^\d{4}-\d{2}$/.test(ym))
-      )).sort((a, b) => b.localeCompare(a));
-
-      sel.innerHTML = `<option value="ALL">1 Bulan Terakhir (Default)</option>` +
-        months.map(ym => `<option value="${ym}">${formatBulanLabel(ym)} (${ym})</option>`).join("");
-
-      if (currentVal === "ALL" || months.includes(currentVal)) {
-        sel.value = currentVal;
-      }
+        const data = await fetch(`${SCRIPT_URL}?action=getAll`).then(r => r.json());
+        if (data.status !== "ok") return showToast(data.message || "Gagal memuat data", true);
+        STATE = data; SELECTED.clear(); applyManifest(); renderAll();
+      } catch (e) { showToast("Koneksi Apps Script gagal: " + e.message, true); }
     }
 
     function renderAll() {
       const s = STATE.settings || {};
-      applyBranding(s);
-
-      document.getElementById("setNamaLembaga").value = s.NAMA_LEMBAGA || "";
-      document.getElementById("setSubtitleLembaga").value = s.SUBTITLE_LEMBAGA || "";
+      const nama = s.NAMA_LEMBAGA || "PP. MIFTAHUL ULUM AMTSILATI";
+      document.getElementById("sidebarTitle").textContent = nama;
+      document.getElementById("mobileTitle").textContent = nama;
+      document.getElementById("sidebarSubtitle").textContent = s.SUBTITLE_LEMBAGA || "Binnadzhor • Amtsilati • ITQ";
+      document.getElementById("setNama").value = nama;
+      document.getElementById("setSubtitle").value = s.SUBTITLE_LEMBAGA || "";
       document.getElementById("setLogoUrl").value = s.LOGO_URL || "";
-      document.getElementById("setJamBinnadzhor").value = normalizeTimeHHmm(s.JAM_MASUK_BINNADZHOR || "04:45");
-      document.getElementById("setTolBinnadzhor").value = s.TOLERANSI_BINNADZHOR ?? "10";
-      document.getElementById("setJamAmtsilati").value = normalizeTimeHHmm(s.JAM_MASUK_AMTSILATI || "15:30");
-      document.getElementById("setTolAmtsilati").value = s.TOLERANSI_AMTSILATI ?? "10";
-      document.getElementById("setJamITQ").value = normalizeTimeHHmm(s.JAM_MASUK_ITQ || "19:30");
-      document.getElementById("setTolITQ").value = s.TOLERANSI_ITQ ?? "10";
-      document.getElementById("setBatasRekap").value = s.BATAS_REKAP_TABEL || "150";
-      document.getElementById("setBatasHari").value = s.BATAS_HARI_DASHBOARD || "30";
+      document.getElementById("setJamBin").value = s.JAM_MASUK_BINNADZHOR || "04:45";
+      document.getElementById("setTolBin").value = s.TOLERANSI_BINNADZHOR || "10";
+      document.getElementById("setJamAmt").value = s.JAM_MASUK_AMTSILATI || "15:30";
+      document.getElementById("setTolAmt").value = s.TOLERANSI_AMTSILATI || "10";
+      document.getElementById("setJamItq").value = s.JAM_MASUK_ITQ || "19:30";
+      document.getElementById("setTolItq").value = s.TOLERANSI_ITQ || "10";
+      ["sidebarLogo", "mobileLogo"].forEach(id => {
+        const img = document.getElementById(id), fb = document.getElementById(id + "Fallback");
+        if (s.LOGO_URL) { img.src = s.LOGO_URL; img.classList.remove("hidden"); fb.classList.add("hidden"); }
+        else { img.classList.add("hidden"); fb.classList.remove("hidden"); }
+      });
 
-      populateMonthFilter();
-      renderDashboard();
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+      document.getElementById("todayDateLabel").textContent = "Tanggal WIB: " + today;
+      document.getElementById("izinTanggal").value ||= today;
+      document.getElementById("sisaTanggal").value ||= today;
+
+      document.getElementById("manualAsatidz").innerHTML = STATE.asatidz.map(a => `<option value="${a.ID}">${a.NAMA} (${a.KATEGORI})</option>`).join("");
       populateIzinNames();
-      populateManualSelect();
-      renderAsatidzTable();
-      renderIzinTable();
-      renderSisaTable();
-    }
-
-    function isStaffAuth() {
-      return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN";
-    }
-
-    function updateBulkDeleteUI() {
-      const btn = document.getElementById("bulkDeleteBtn");
-      const countEl = document.getElementById("selectedCountLabel");
-      const count = SELECTED_ROWS.size;
-      countEl.textContent = count;
-      btn.classList.toggle("hidden", !isStaffAuth() || count === 0);
-    }
-
-    function renderDashboard() {
-      const todayWIB = getTodayWIB();
-      document.getElementById("todayLabelWIB").textContent = formatTanggalIndo(todayWIB);
-
-      const filterKat = document.getElementById("filterKategoriDashboard").value;
-      const filterBulan = document.getElementById("filterBulanDashboard").value || "ALL";
-      const daysLimit = Math.max(7, Number(STATE.settings?.BATAS_HARI_DASHBOARD || 30));
-      const cutoffDate = getCutoffDateWIB(daysLimit);
-      const rowLimit = filterBulan === "ALL"
-        ? Math.max(20, Number(STATE.settings?.BATAS_REKAP_TABEL || 150))
-        : 1000;
-      const canEdit = isStaffAuth();
-
-      document.getElementById("thSelectAbsensi").classList.toggle("hidden", !canEdit);
-      document.getElementById("thAksiAbsensi").classList.toggle("hidden", !canEdit);
-
-      if (filterBulan === "ALL") {
-        document.getElementById("editHintText").textContent = canEdit
-          ? `Mode PIN aktif (batas ${daysLimit} hari terakhir). Pilih bulan lain untuk arsip lama atau hapus massal.`
-          : `Menampilkan ${daysLimit} hari terakhir. Pilih bulan tertentu untuk melihat arsip bulan lalu.`;
-      } else {
-        document.getElementById("editHintText").textContent = canEdit
-          ? `Mode PIN aktif: menampilkan arsip ${formatBulanLabel(filterBulan)}. Centang baris untuk hapus massal.`
-          : `Menampilkan arsip ${formatBulanLabel(filterBulan)}.`;
-      }
-
-      document.getElementById("statTotalAsatidz").textContent = STATE.asatidz.length;
-      document.getElementById("statHadirHariIni").textContent = STATE.absensi.filter(
-        a => normalizeDateKey(a.TANGGAL) === todayWIB && a.STATUS === "HADIR"
-      ).length;
-      document.getElementById("statTerlambat").textContent = STATE.absensi.filter(
-        a => normalizeDateKey(a.TANGGAL) === todayWIB && a.STATUS === "TERLAMBAT"
-      ).length;
-      document.getElementById("statIzinPending").textContent = STATE.perizinan.filter(
-        i => i.STATUS_VERIFIKASI === "MENUNGGU"
-      ).length;
-
-      const filtered = STATE.absensi.filter(a => {
-        if (filterKat !== "ALL" && a.KATEGORI !== filterKat) return false;
-        const tglKey = normalizeDateKey(a.TANGGAL);
-        if (filterBulan === "ALL") {
-          return !tglKey || tglKey >= cutoffDate;
-        }
-        return tglKey.startsWith(filterBulan);
-      });
-
-      const visibleRows = filtered.slice(0, rowLimit);
-      const tbody = document.getElementById("tbodyAbsensi");
-      const colSpan = canEdit ? 8 : 6;
-
-      if (visibleRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400">Belum ada data absensi pada periode ini.</td></tr>`;
-        document.getElementById("selectAllAbsensi").checked = false;
-        updateBulkDeleteUI();
-        return;
-      }
-
-      tbody.innerHTML = visibleRows.map(a => {
-        const isLate = a.STATUS === "TERLAMBAT";
-        const badgeColor = a.STATUS === "HADIR" ? "bg-emerald-100 text-emerald-700"
-                         : isLate ? "bg-amber-100 text-amber-800"
-                         : a.STATUS === "ALPA" ? "bg-rose-100 text-rose-700"
-                         : "bg-slate-100 text-slate-700";
-        const menit = Number(a.MENIT_TERLAMBAT || 0);
-        const statusText = (isLate && menit > 0) ? `TERLAMBAT (${menit} mnt)` : a.STATUS;
-        const tglIndo = formatTanggalIndo(a.TANGGAL);
-        const labelHariTgl = (a.HARI && !tglIndo.toLowerCase().includes(String(a.HARI).toLowerCase()))
-          ? `${a.HARI}, ${tglIndo}` : tglIndo;
-
-        const checkedAttr = SELECTED_ROWS.has(Number(a.ROW_INDEX)) ? "checked" : "";
-        const selectCell = canEdit ? `
-          <td class="px-3 py-3">
-            <input type="checkbox" class="row-select w-4 h-4 accent-rose-600" data-row="${a.ROW_INDEX}" ${checkedAttr} onchange="toggleRowSelect(${a.ROW_INDEX}, this.checked)" />
-          </td>` : "";
-
-        const aksiCell = canEdit ? `
-          <td class="px-4 py-3 whitespace-nowrap space-x-1">
-            <button onclick="openEditAbsensi(${a.ROW_INDEX})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-2.5 py-1 rounded-lg text-xs font-semibold">
-              <i class="fa-solid fa-pen"></i> Edit
-            </button>
-            <button onclick="deleteAbsensi(${a.ROW_INDEX}, '${String(a.NAMA || "").replace(/'/g, "\\'")}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg text-xs font-semibold">
-              <i class="fa-solid fa-trash"></i> Hapus
-            </button>
-          </td>` : "";
-
-        return `
-          <tr class="hover:bg-slate-50">
-            ${selectCell}
-            <td class="px-4 py-3 font-medium">${labelHariTgl}</td>
-            <td class="px-4 py-3 font-mono text-xs">${a.JAM}</td>
-            <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
-            <td class="px-4 py-3 text-xs text-slate-500">${a.KATEGORI}</td>
-            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${statusText}</span></td>
-            <td class="px-4 py-3 text-xs">${a.METODE}</td>
-            ${aksiCell}
-          </tr>`;
-      }).join("");
-
-      const allVisibleSelected = visibleRows.length > 0 && visibleRows.every(r => SELECTED_ROWS.has(Number(r.ROW_INDEX)));
-      document.getElementById("selectAllAbsensi").checked = allVisibleSelected;
-      updateBulkDeleteUI();
-    }
-
-    function toggleRowSelect(rowIndex, checked) {
-      const idx = Number(rowIndex);
-      if (checked) SELECTED_ROWS.add(idx);
-      else SELECTED_ROWS.delete(idx);
-
-      const checkboxes = Array.from(document.querySelectorAll(".row-select"));
-      document.getElementById("selectAllAbsensi").checked =
-        checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-      updateBulkDeleteUI();
-    }
-
-    function toggleSelectAllAbsensi(checked) {
-      document.querySelectorAll(".row-select").forEach(cb => {
-        cb.checked = checked;
-        const idx = Number(cb.getAttribute("data-row"));
-        if (checked) SELECTED_ROWS.add(idx);
-        else SELECTED_ROWS.delete(idx);
-      });
-      updateBulkDeleteUI();
-    }
-
-    async function bulkDeleteAbsensi() {
-      if (!isStaffAuth()) {
-        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
-        return;
-      }
-      const indices = Array.from(SELECTED_ROWS);
-      if (indices.length === 0) return;
-
-      if (!confirm(`Hapus ${indices.length} data absensi terpilih sekaligus? Tindakan ini tidak bisa dibatalkan.`)) {
-        return;
-      }
-
-      const btn = document.getElementById("bulkDeleteBtn");
-      btn.disabled = true;
-      try {
-        const res = await postAPI({
-          action: "bulkDeleteAbsensi",
-          pin: AUTH.pin,
-          row_indices: indices
-        });
-        alert(res.message);
-        if (res.status === "ok") {
-          SELECTED_ROWS.clear();
-          await loadData();
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function openEditAbsensi(rowIndex) {
-      if (!isStaffAuth()) {
-        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
-        return;
-      }
-      const item = STATE.absensi.find(a => Number(a.ROW_INDEX) === Number(rowIndex));
-      if (!item) return;
-
-      document.getElementById("editRowIndex").value = item.ROW_INDEX;
-      document.getElementById("editAbsensiMeta").textContent = `${item.NAMA} • ${item.KATEGORI} (${item.ID_ASATIDZ})`;
-      document.getElementById("editTanggal").value = normalizeDateKey(item.TANGGAL);
-      document.getElementById("editJam").value = item.JAM || "00:00:00";
-      document.getElementById("editStatus").value = item.STATUS || "HADIR";
-      document.getElementById("editMetode").value = item.METODE || "MANUAL";
-      document.getElementById("editMenit").value = Number(item.MENIT_TERLAMBAT || 0);
-      document.getElementById("editKeterangan").value = item.KETERANGAN || "";
-      toggleEditLateInput();
-      document.getElementById("editAbsensiModal").classList.remove("hidden");
-    }
-
-    function closeEditAbsensiModal() {
-      document.getElementById("editAbsensiModal").classList.add("hidden");
-    }
-
-    function toggleEditLateInput() {
-      const isLate = document.getElementById("editStatus").value === "TERLAMBAT";
-      document.getElementById("editLateWrap").classList.toggle("hidden", !isLate);
-    }
-
-    async function submitEditAbsensi(e) {
-      e.preventDefault();
-      if (!isStaffAuth()) return;
-      const status = document.getElementById("editStatus").value;
-      const res = await postAPI({
-        action: "updateAbsensi",
-        pin: AUTH.pin,
-        row_index: Number(document.getElementById("editRowIndex").value),
-        tanggal: document.getElementById("editTanggal").value,
-        jam: document.getElementById("editJam").value,
-        status,
-        menit_terlambat: status === "TERLAMBAT" ? Number(document.getElementById("editMenit").value || 0) : 0,
-        metode: document.getElementById("editMetode").value,
-        keterangan: document.getElementById("editKeterangan").value
-      });
-      alert(res.message);
-      if (res.status === "ok") {
-        closeEditAbsensiModal();
-        await loadData();
-      }
-    }
-
-    async function deleteAbsensi(rowIndex, nama) {
-      if (!isStaffAuth()) {
-        alert("Akses ditolak! Login PIN Admin terlebih dahulu.");
-        return;
-      }
-      if (!confirm(`Hapus data absensi milik "${nama}"? Tindakan ini tidak bisa dibatalkan.`)) return;
-      const res = await postAPI({
-        action: "deleteAbsensi",
-        pin: AUTH.pin,
-        row_index: Number(rowIndex)
-      });
-      alert(res.message);
-      if (res.status === "ok") {
-        SELECTED_ROWS.delete(Number(rowIndex));
-        await loadData();
-      }
+      renderDashboard();
+      renderAsatidz();
+      renderIzin();
+      renderSisa();
     }
 
     function populateIzinNames() {
       const kat = document.getElementById("izinKategori").value;
-      const sel = document.getElementById("izinNama");
-      const list = STATE.asatidz.filter(a => a.KATEGORI === kat);
-      sel.innerHTML = list.map(a => `<option value="${a.ID}|${a.NAMA}">${a.NAMA} (${a.ID})</option>`).join("");
+      document.getElementById("izinNama").innerHTML = STATE.asatidz.filter(a => a.KATEGORI === kat).map(a => `<option value="${a.ID}|${a.NAMA}">${a.NAMA} (${a.ID})</option>`).join("");
     }
 
-    function populateManualSelect() {
-      const sel = document.getElementById("manualAsatidz");
-      sel.innerHTML = STATE.asatidz.map(a => `<option value="${a.ID}">${a.NAMA} — ${a.KATEGORI}</option>`).join("");
-    }
+    function renderDashboard() {
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+      const kat = document.getElementById("filterKategoriDash").value;
+      document.getElementById("statTotal").textContent = STATE.asatidz.length;
+      document.getElementById("statHadir").textContent = STATE.absensi.filter(a => a.TANGGAL === today && a.STATUS === "HADIR").length;
+      document.getElementById("statTerlambat").textContent = STATE.absensi.filter(a => a.TANGGAL === today && a.STATUS === "TERLAMBAT").length;
+      document.getElementById("statIzinPending").textContent = STATE.perizinan.filter(i => i.STATUS_VERIFIKASI === "MENUNGGU").length;
 
-    function toggleManualLateInput() {
-      const isLate = document.getElementById("manualStatus").value === "TERLAMBAT";
-      document.getElementById("manualLateWrap").classList.toggle("hidden", !isLate);
-    }
-
-    function renderAsatidzTable() {
-      const filterKat = document.getElementById("filterKategoriAsatidz")?.value || "ALL";
-      const list = STATE.asatidz.filter(a => filterKat === "ALL" || a.KATEGORI === filterKat);
-      const tbody = document.getElementById("tbodyAsatidz");
-      tbody.innerHTML = list.map(a => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-mono text-xs font-bold text-emerald-700">${a.ID}</td>
-          <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
+      const rows = STATE.absensi.filter(a => kat === "ALL" || a.KATEGORI === kat).slice(0, Number(STATE.settings?.BATAS_REKAP_TABEL || 150));
+      const canEdit = isStaff();
+      document.getElementById("tbodyAbsensi").innerHTML = rows.length ? rows.map(a => `
+        <tr>
+          ${canEdit ? `<td class="px-3 py-3"><input type="checkbox" ${SELECTED.has(Number(a.ROW_INDEX)) ? "checked" : ""} onchange="toggleRow(${a.ROW_INDEX}, this.checked)" /></td>` : ""}
+          <td class="px-4 py-3 text-xs">${a.TANGGAL} ${a.JAM}</td>
+          <td class="px-4 py-3 font-semibold">${a.ID_ASATIDZ} — ${a.NAMA}</td>
           <td class="px-4 py-3 text-xs">${a.KATEGORI}</td>
-          <td class="px-4 py-3 text-xs">${a.NO_WA || "-"}</td>
-          <td class="px-4 py-3">
-            <button onclick="showQR('${a.ID}','${a.NAMA}','${a.KATEGORI}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1 rounded-lg text-xs font-semibold">
-              <i class="fa-solid fa-qrcode mr-1"></i> Lihat QR
-            </button>
-          </td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${a.STATUS}${Number(a.MENIT_TERLAMBAT) > 0 ? ` (${a.MENIT_TERLAMBAT}m)` : ""}</span></td>
+          <td class="px-4 py-3 text-xs">${a.METODE}</td>
+          ${canEdit ? `<td class="px-4 py-3"><button onclick="deleteAbsensi(${a.ROW_INDEX})" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">Hapus</button></td>` : ""}
+        </tr>`).join("") : `<tr><td colspan="${canEdit ? 7 : 5}" class="px-4 py-6 text-center text-slate-400">Belum ada data.</td></tr>`;
+      document.getElementById("selCount").textContent = SELECTED.size;
+      document.getElementById("bulkDelBtn").classList.toggle("hidden", !canEdit || SELECTED.size === 0);
+    }
+
+    function toggleRow(r, c) { c ? SELECTED.add(Number(r)) : SELECTED.delete(Number(r)); renderDashboard(); }
+    function toggleAllRows(c) { STATE.absensi.slice(0, 150).forEach(a => c ? SELECTED.add(Number(a.ROW_INDEX)) : SELECTED.delete(Number(a.ROW_INDEX))); renderDashboard(); }
+    async function deleteAbsensi(row_index) { if (!confirm("Hapus baris ini?")) return; const res = await apiPost({ action: "deleteAbsensi", row_index }); showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData(); }
+    async function bulkDeleteAbsensi() { if (!confirm(`Hapus ${SELECTED.size} data?`)) return; const res = await apiPost({ action: "bulkDeleteAbsensi", row_indices: Array.from(SELECTED) }); showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData(); }
+
+    function renderAsatidz() {
+      const wrap = document.getElementById("asatidzCards");
+      wrap.innerHTML = STATE.asatidz.map((a, i) => `
+        <div class="bg-white p-4 rounded-2xl border flex items-center justify-between gap-3">
+          <div><p class="text-xs font-mono font-bold text-teal-700">${a.ID}</p><p class="font-bold">${a.NAMA}</p><p class="text-xs text-slate-500">${a.KATEGORI}</p></div>
+          <div id="qr-${i}"></div>
+        </div>`).join("");
+      STATE.asatidz.forEach((a, i) => new QRCode(document.getElementById("qr-" + i), { text: a.ID, width: 60, height: 60 }));
+    }
+
+    function renderIzin() {
+      const canEdit = isStaff();
+      document.getElementById("tbodyIzin").innerHTML = STATE.perizinan.map(i => `
+        <tr>
+          <td class="px-4 py-3 text-xs">${i.TANGGAL_IZIN}</td><td class="px-4 py-3 font-semibold">${i.NAMA}</td><td class="px-4 py-3 text-xs">${i.ALASAN}</td><td class="px-4 py-3 text-xs font-bold">${i.STATUS_VERIFIKASI}</td>
+          <td class="px-4 py-3 space-x-1">${canEdit && i.STATUS_VERIFIKASI === "MENUNGGU" ? `<button onclick="verifIzin('${i.ID_IZIN}','DISETUJUI')" class="px-2 py-1 rounded bg-emerald-600 text-white text-xs font-bold">ACC</button><button onclick="verifIzin('${i.ID_IZIN}','DITOLAK')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">Tolak</button>` : "-"}</td>
         </tr>`).join("");
     }
 
-    function renderIzinTable() {
-      const tbody = document.getElementById("tbodyIzin");
-      const canEdit = isStaffAuth();
-      if (STATE.perizinan.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Belum ada pengajuan izin.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = STATE.perizinan.map(i => {
-        const badge = i.STATUS_VERIFIKASI === "DISETUJUI" ? "bg-emerald-100 text-emerald-700"
-                    : i.STATUS_VERIFIKASI === "DITOLAK" ? "bg-rose-100 text-rose-700"
-                    : "bg-amber-100 text-amber-700";
-        const delBtn = canEdit
-          ? `<button onclick="deleteIzin(${i.ROW_INDEX}, '${String(i.NAMA || "").replace(/'/g, "\\'")}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>`
-          : "";
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 text-xs font-medium">${formatTanggalIndo(i.TANGGAL_IZIN)}</td>
-            <td class="px-4 py-3"><div class="font-semibold">${i.NAMA}</div><div class="text-xs text-slate-500">${i.KATEGORI}</div></td>
-            <td class="px-4 py-3 text-xs"><span class="font-semibold">${i.JENIS_IZIN}:</span> ${i.ALASAN}</td>
-            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge}">${i.STATUS_VERIFIKASI}</span></td>
-            <td class="px-4 py-3 space-x-1 whitespace-nowrap">
-              ${i.STATUS_VERIFIKASI === "MENUNGGU" ? `
-                <button onclick="verifikasiIzin('${i.ID_IZIN}','DISETUJUI')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs">ACC</button>
-                <button onclick="verifikasiIzin('${i.ID_IZIN}','DITOLAK')" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs">Tolak</button>
-              ` : `<span class="text-xs text-slate-400">Selesai</span>`}
-              ${delBtn}
-            </td>
-          </tr>`;
-      }).join("");
-    }
-
-    async function deleteIzin(rowIndex, nama) {
-      if (!isStaffAuth()) return;
-      if (!confirm(`Hapus pengajuan izin milik "${nama}"?`)) return;
-      const res = await postAPI({ action: "deleteIzin", pin: AUTH.pin, row_index: Number(rowIndex) });
-      alert(res.message);
-      if (res.status === "ok") await loadData();
-    }
-
-    function renderSisaTable() {
-      const tbody = document.getElementById("tbodySisa");
-      if (!tbody) return;
-      const tgl = normalizeDateKey(document.getElementById("sisaTanggal").value || getTodayWIB());
-      const kat = document.getElementById("sisaKategori").value;
-
-      const recordedIds = new Set(
-        STATE.absensi
-          .filter(a => normalizeDateKey(a.TANGGAL) === tgl && a.KATEGORI === kat)
-          .map(a => String(a.ID_ASATIDZ || "").trim().toUpperCase())
-      );
-
-      const izinMap = {};
-      STATE.perizinan.forEach(i => {
-        if (normalizeDateKey(i.TANGGAL_IZIN) === tgl && i.KATEGORI === kat) {
-          izinMap[String(i.ID_ASATIDZ || "").trim().toUpperCase()] = i;
-        }
-      });
-
-      const sisa = STATE.asatidz.filter(a => {
-        if (a.KATEGORI !== kat) return false;
-        const idUpper = String(a.ID || "").trim().toUpperCase();
-        if (recordedIds.has(idUpper)) return false;
-        const izin = izinMap[idUpper];
-        if (izin && izin.STATUS_VERIFIKASI === "DISETUJUI") return false;
-        return true;
-      });
-
-      if (sisa.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-emerald-700 font-medium">Semua asatidz pada kategori & tanggal ini sudah ter-scan atau terverifikasi izinnya.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = sisa.map(a => {
-        const idUpper = String(a.ID || "").trim().toUpperCase();
-        const izin = izinMap[idUpper];
-        const infoIzin = izin
-          ? `<span class="px-2 py-0.5 rounded text-xs font-semibold ${izin.STATUS_VERIFIKASI === "MENUNGGU" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}">${izin.JENIS_IZIN} (${izin.STATUS_VERIFIKASI})</span>`
-          : `<span class="text-xs text-slate-400">Belum ada izin</span>`;
-        const defaultStatus = (izin && izin.JENIS_IZIN === "SAKIT") ? "SAKIT" : (izin ? "IZIN" : "ALPA");
-
-        return `
-          <tr class="hover:bg-slate-50" data-id="${a.ID}">
-            <td class="px-4 py-3"><input type="checkbox" class="sisa-check w-4 h-4 accent-emerald-700" checked /></td>
-            <td class="px-4 py-3 font-mono text-xs font-bold text-emerald-700">${a.ID}</td>
-            <td class="px-4 py-3 font-semibold">${a.NAMA}</td>
-            <td class="px-4 py-3">${infoIzin}</td>
-            <td class="px-4 py-3">
-              <select class="sisa-status border rounded-lg px-2 py-1 text-xs">
-                <option value="ALPA" ${defaultStatus === "ALPA" ? "selected" : ""}>ALPA</option>
-                <option value="IZIN" ${defaultStatus === "IZIN" ? "selected" : ""}>IZIN</option>
-                <option value="SAKIT" ${defaultStatus === "SAKIT" ? "selected" : ""}>SAKIT</option>
-              </select>
-            </td>
-            <td class="px-4 py-3">
-              <input type="text" class="sisa-ket border rounded-lg px-2 py-1 text-xs w-full" placeholder="Keterangan..." />
-            </td>
-          </tr>`;
-      }).join("");
-    }
-
-    function setAllSisaStatus(status) {
-      document.querySelectorAll("#tbodySisa tr[data-id]").forEach(tr => {
-        const sel = tr.querySelector(".sisa-status");
-        if (sel) sel.value = status;
-      });
+    function renderSisa() {
+      const tgl = document.getElementById("sisaTanggal").value, kat = document.getElementById("sisaKategori").value;
+      const done = new Set(STATE.absensi.filter(a => a.TANGGAL === tgl && a.KATEGORI === kat).map(a => a.ID_ASATIDZ));
+      const sisa = STATE.asatidz.filter(a => a.KATEGORI === kat && !done.has(a.ID));
+      document.getElementById("tbodySisa").innerHTML = sisa.length ? sisa.map(a => `
+        <tr data-id="${a.ID}"><td class="px-4 py-3"><input type="checkbox" class="sisa-cb" checked /></td><td class="px-4 py-3 font-mono text-xs">${a.ID}</td><td class="px-4 py-3 font-semibold">${a.NAMA}</td><td class="px-4 py-3"><select class="sisa-st border rounded px-2 py-1 text-xs"><option value="ALPA">ALPA</option><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option></select></td></tr>`).join("") : `<tr><td colspan="4" class="px-4 py-6 text-center text-emerald-700">Semua sudah ter-scan.</td></tr>`;
     }
 
     async function saveBatchSisa() {
-      const tanggal = document.getElementById("sisaTanggal").value || getTodayWIB();
-      const items = [];
-      document.querySelectorAll("#tbodySisa tr[data-id]").forEach(tr => {
-        const checked = tr.querySelector(".sisa-check")?.checked;
-        if (!checked) return;
-        items.push({
-          id_asatidz: tr.getAttribute("data-id"),
-          tanggal,
-          status: tr.querySelector(".sisa-status")?.value || "ALPA",
-          keterangan: tr.querySelector(".sisa-ket")?.value || ""
-        });
-      });
-
-      if (items.length === 0) {
-        alert("Centang minimal satu asatidz untuk disimpan.");
-        return;
-      }
-
-      const btn = document.getElementById("saveBatchSisaBtn");
-      btn.disabled = true;
-      try {
-        const res = await postAPI({ action: "batchRecordAbsensi", pin: AUTH.pin, items });
-        alert(res.message);
-        if (res.status === "ok") await loadData();
-      } finally {
-        btn.disabled = false;
-      }
+      const tanggal = document.getElementById("sisaTanggal").value;
+      const items = Array.from(document.querySelectorAll("#tbodySisa tr[data-id]")).filter(tr => tr.querySelector(".sisa-cb").checked).map(tr => ({ id_asatidz: tr.dataset.id, tanggal, status: tr.querySelector(".sisa-st").value }));
+      const res = await apiPost({ action: "batchRecordAbsensi", items });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
     }
 
-    // ==========================================
-    // AUTH & NAVIGASI
-    // ==========================================
-    function hasRole(requiredRole) {
-      if (!requiredRole) return true;
-      if (requiredRole === "ADMIN") return AUTH.role === "ADMIN" || AUTH.role === "SUPER_ADMIN";
-      if (requiredRole === "SUPER_ADMIN") return AUTH.role === "SUPER_ADMIN";
-      return false;
-    }
-
-    function showTab(tabName, requiredRole = null) {
-      toggleSidebar(false);
-      if (!hasRole(requiredRole)) {
-        pendingAuth = { tab: tabName, requiredRole };
-        document.getElementById("pinModalTitle").textContent =
-          requiredRole === "SUPER_ADMIN" ? "Login Super Admin" : "Login Admin";
-        document.getElementById("pinModal").classList.remove("hidden");
-        document.getElementById("inputPinField").focus();
-        return;
-      }
-      if (tabName !== "scan" && isScanning) stopScanner();
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-      document.getElementById("tab-" + tabName).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("nav-active"));
-      document.getElementById("btn-" + tabName).classList.add("nav-active");
-      if (tabName === "sisa") renderSisaTable();
-    }
-
-    function updateAuthUI() {
-      const badge = document.getElementById("roleStatusBadge");
-      const btn = document.getElementById("authActionBtn");
-      if (AUTH.role === "SUPER_ADMIN") {
-        badge.innerHTML = `<i class="fa-solid fa-crown mr-1"></i>Super Admin`;
-        badge.className = "px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-bold";
-        btn.textContent = "Logout";
-      } else if (AUTH.role === "ADMIN") {
-        badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i>Admin`;
-        badge.className = "px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold";
-        btn.textContent = "Logout";
-      } else {
-        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Tamu`;
-        badge.className = "px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 font-medium";
-        btn.textContent = "Login PIN";
-      }
-      SELECTED_ROWS.clear();
-      renderDashboard();
-      renderIzinTable();
-    }
-
-    function toggleAuth() {
-      if (AUTH.role) {
-        AUTH = { pin: "", role: "" };
-        sessionStorage.removeItem("auth_pin");
-        sessionStorage.removeItem("auth_role");
-        updateAuthUI();
-        showTab("dashboard");
-      } else {
-        pendingAuth = { tab: "dashboard", requiredRole: "ADMIN" };
-        document.getElementById("pinModalTitle").textContent = "Masukkan PIN";
-        document.getElementById("pinModal").classList.remove("hidden");
-        document.getElementById("inputPinField").focus();
-      }
-    }
-
-    function closePinModal() {
-      document.getElementById("pinModal").classList.add("hidden");
-      document.getElementById("inputPinField").value = "";
-    }
-
-    async function submitPinLogin() {
-      const pin = document.getElementById("inputPinField").value.trim();
-      if (!pin) return;
-      const res = await postAPI({ action: "verifyPin", pin });
-      if (res.status === "ok" && res.valid) {
-        AUTH = { pin, role: res.role };
-        sessionStorage.setItem("auth_pin", pin);
-        sessionStorage.setItem("auth_role", res.role);
-        updateAuthUI();
-        closePinModal();
-
-        if (pendingAuth) {
-          const { tab, requiredRole } = pendingAuth;
-          pendingAuth = null;
-          if (hasRole(requiredRole)) {
-            showTab(tab);
-          } else {
-            alert("Akun ini berstatus ADMIN. Untuk membuka Pengaturan Super Admin, gunakan PIN Super Admin.");
-          }
-        }
-      } else {
-        alert(res.message || "PIN Salah!");
-      }
-    }
-
-    // ==========================================
-    // UPLOAD & KOMPRES LOGO PESANTREN
-    // ==========================================
-    function handleLogoUpload(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          let maxSide = 160;
-          let quality = 0.75;
-          let dataUrl = "";
-
-          for (let attempt = 0; attempt < 4; attempt++) {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            dataUrl = canvas.toDataURL("image/webp", quality);
-            if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/jpeg", quality);
-            if (dataUrl.length <= MAX_LOGO_CHARS) break;
-            maxSide = Math.round(maxSide * 0.72);
-            quality = Math.max(0.45, quality - 0.1);
-          }
-
-          if (dataUrl.length > MAX_LOGO_CHARS) {
-            alert("Logo tetap terlalu besar untuk Google Sheets. Gunakan URL gambar HTTPS.");
-            return;
-          }
-          document.getElementById("setLogoUrl").value = dataUrl;
-          syncLogoPreview();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearLogo() {
-      document.getElementById("logoFileInput").value = "";
-      document.getElementById("setLogoUrl").value = "";
-      syncLogoPreview();
-    }
-
-    function syncLogoPreview() {
-      const url = document.getElementById("setLogoUrl").value.trim();
-      const img = document.getElementById("previewLogoImg");
-      const icon = document.getElementById("previewLogoIcon");
-      if (!url) {
-        img.removeAttribute("src");
-        img.classList.add("hidden");
-        icon.classList.remove("hidden");
-        return;
-      }
-      img.onerror = () => { img.classList.add("hidden"); icon.classList.remove("hidden"); };
-      img.onload = () => { img.classList.remove("hidden"); icon.classList.add("hidden"); };
-      img.src = url;
-    }
-
-    // ==========================================
-    // AKSI FORM & SCANNER
-    // ==========================================
     async function submitIzin(e) {
       e.preventDefault();
       const [id_asatidz, nama] = document.getElementById("izinNama").value.split("|");
-      const res = await postAPI({
-        action: "submitIzin",
-        id_asatidz, nama,
-        kategori: document.getElementById("izinKategori").value,
-        tanggal_izin: document.getElementById("izinTanggal").value,
-        jenis_izin: document.getElementById("izinJenis").value,
-        alasan: document.getElementById("izinAlasan").value
-      });
-      alert(res.message);
-      if (res.status === "ok") {
-        document.getElementById("izinAlasan").value = "";
-        loadData();
-      }
+      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "submitIzin", id_asatidz, nama, kategori: document.getElementById("izinKategori").value, tanggal_izin: document.getElementById("izinTanggal").value, jenis_izin: document.getElementById("izinJenis").value, alasan: document.getElementById("izinAlasan").value }) }).then(r => r.json());
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") { e.target.reset(); loadData(); }
     }
 
     async function submitManual(e) {
       e.preventDefault();
-      const status = document.getElementById("manualStatus").value;
-      const menit = Number(document.getElementById("manualMenit").value || 0);
-      const res = await postAPI({
-        action: "recordAbsensi",
-        pin: AUTH.pin,
-        id_asatidz: document.getElementById("manualAsatidz").value,
-        status,
-        menit_terlambat: status === "TERLAMBAT" ? menit : 0,
-        metode: "MANUAL",
-        keterangan: document.getElementById("manualKet").value
-      });
-      alert(res.message);
-      if (res.status === "ok") {
-        document.getElementById("manualKet").value = "";
-        document.getElementById("manualMenit").value = "";
-        loadData();
-      }
+      const res = await apiPost({ action: "recordAbsensi", id_asatidz: document.getElementById("manualAsatidz").value, status: document.getElementById("manualStatus").value, menit_terlambat: document.getElementById("manualMenit").value, metode: "MANUAL", keterangan: document.getElementById("manualKet").value });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
     }
 
     async function addAsatidz(e) {
       e.preventDefault();
-      const res = await postAPI({
-        action: "addAsatidz",
-        pin: AUTH.pin,
-        nama: document.getElementById("newNama").value,
-        kategori: document.getElementById("newKategori").value,
-        no_wa: document.getElementById("newWa").value
-      });
-      alert(res.message);
-      if (res.status === "ok") {
-        document.getElementById("newNama").value = "";
-        document.getElementById("newWa").value = "";
-        loadData();
-      }
+      const res = await apiPost({ action: "addAsatidz", nama: document.getElementById("newNama").value, kategori: document.getElementById("newKategori").value, no_wa: document.getElementById("newWa").value });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") { e.target.reset(); loadData(); }
     }
 
-    async function verifikasiIzin(id_izin, status_verifikasi) {
-      const res = await postAPI({ action: "verifikasiIzin", pin: AUTH.pin, id_izin, status_verifikasi });
-      alert(res.message);
-      if (res.status === "ok") loadData();
+    async function verifIzin(id_izin, status_verifikasi) {
+      const res = await apiPost({ action: "verifikasiIzin", id_izin, status_verifikasi });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
     }
 
     async function saveSettings(e) {
       e.preventDefault();
-      const btn = document.getElementById("saveSettingsBtn");
-      btn.disabled = true;
-      try {
-        const logoUrl = document.getElementById("setLogoUrl").value.trim();
-        if (logoUrl.length > MAX_LOGO_CHARS) {
-          alert("Ukuran logo terlalu besar untuk sel Google Sheets. Gunakan URL gambar HTTPS.");
-          return;
-        }
-
-        const settings = {
-          NAMA_LEMBAGA: document.getElementById("setNamaLembaga").value,
-          SUBTITLE_LEMBAGA: document.getElementById("setSubtitleLembaga").value,
-          LOGO_URL: logoUrl,
-          JAM_MASUK_BINNADZHOR: normalizeTimeHHmm(document.getElementById("setJamBinnadzhor").value),
-          TOLERANSI_BINNADZHOR: document.getElementById("setTolBinnadzhor").value,
-          JAM_MASUK_AMTSILATI: normalizeTimeHHmm(document.getElementById("setJamAmtsilati").value),
-          TOLERANSI_AMTSILATI: document.getElementById("setTolAmtsilati").value,
-          JAM_MASUK_ITQ: normalizeTimeHHmm(document.getElementById("setJamITQ").value),
-          TOLERANSI_ITQ: document.getElementById("setTolITQ").value,
-          BATAS_REKAP_TABEL: document.getElementById("setBatasRekap").value,
-          BATAS_HARI_DASHBOARD: document.getElementById("setBatasHari").value
-        };
-
-        const newAdminPin = document.getElementById("setNewAdminPin").value.trim();
-        const newSuperPin = document.getElementById("setNewSuperPin").value.trim();
-        if (newAdminPin) settings.ADMIN_PIN = newAdminPin;
-        if (newSuperPin) settings.SUPER_ADMIN_PIN = newSuperPin;
-
-        const res = await postAPI({ action: "updateSettings", pin: AUTH.pin, settings });
-        alert(res.message);
-        if (res.status === "ok") {
-          if (newSuperPin) {
-            AUTH.pin = newSuperPin;
-            sessionStorage.setItem("auth_pin", newSuperPin);
-          }
-          document.getElementById("setNewAdminPin").value = "";
-          document.getElementById("setNewSuperPin").value = "";
-          await loadData();
-        }
-      } finally {
-        btn.disabled = false;
-      }
+      const settings = {
+        NAMA_LEMBAGA: document.getElementById("setNama").value,
+        SUBTITLE_LEMBAGA: document.getElementById("setSubtitle").value,
+        LOGO_URL: document.getElementById("setLogoUrl").value,
+        JAM_MASUK_BINNADZHOR: document.getElementById("setJamBin").value,
+        TOLERANSI_BINNADZHOR: document.getElementById("setTolBin").value,
+        JAM_MASUK_AMTSILATI: document.getElementById("setJamAmt").value,
+        TOLERANSI_AMTSILATI: document.getElementById("setTolAmt").value,
+        JAM_MASUK_ITQ: document.getElementById("setJamItq").value,
+        TOLERANSI_ITQ: document.getElementById("setTolItq").value
+      };
+      if (document.getElementById("setPinAdmin").value.trim()) settings.ADMIN_PIN = document.getElementById("setPinAdmin").value.trim();
+      if (document.getElementById("setPinSuper").value.trim()) settings.SUPER_ADMIN_PIN = document.getElementById("setPinSuper").value.trim();
+      const res = await apiPost({ action: "updateSettings", settings });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
     }
 
-    function showQR(id, nama, kategori) {
-      document.getElementById("qrModalName").textContent = nama;
-      document.getElementById("qrModalMeta").textContent = `${kategori} • ${id}`;
-      const container = document.getElementById("qrContainer");
-      container.innerHTML = "";
-      new QRCode(container, { text: id, width: 180, height: 180 });
-      document.getElementById("qrModal").classList.remove("hidden");
-    }
-
-    // ==========================================
-    // EXPORT PNG KARTU QR MASSAL A4 (6 / 8)
-    // ==========================================
-    function waitFrames(count = 2) {
-      return new Promise(resolve => {
-        let i = 0;
-        const step = () => {
-          i++;
-          if (i >= count) resolve();
-          else requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
+    async function startScanner() {
+      if (html5Qr) return;
+      html5Qr = new Html5Qrcode("qr-reader");
+      await html5Qr.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, async txt => {
+        await stopScanner();
+        const res = await apiPost({ action: "recordAbsensi", id_asatidz: txt.trim(), metode: "SCAN_QR" });
+        document.getElementById("scanResult").textContent = res.message;
+        showToast(res.message, res.status !== "ok");
+        if (res.status === "ok") loadData();
       });
     }
+    async function stopScanner() { if (html5Qr) { try { await html5Qr.stop(); await html5Qr.clear(); } catch (e) {} html5Qr = null; } }
 
-    function buildQrCanvasDataUrl(text, size = 320) {
-      const temp = document.getElementById("qrBatchTemp");
-      temp.innerHTML = "";
-      new QRCode(temp, {
-        text: String(text),
-        width: size,
-        height: size,
-        correctLevel: QRCode.CorrectLevel.M
-      });
-      const canvas = temp.querySelector("canvas");
-      if (canvas) return canvas.toDataURL("image/png");
-      const img = temp.querySelector("img");
-      return img ? img.src : "";
-    }
-
-    function loadImageSafe(src) {
-      return new Promise(resolve => {
-        if (!src) return resolve(null);
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text).split(/\s+/).filter(Boolean);
-      const lines = [];
-      let current = "";
-      for (const word of words) {
-        const test = current ? `${current} ${word}` : word;
-        if (ctx.measureText(test).width <= maxWidth) {
-          current = test;
-        } else {
-          if (current) lines.push(current);
-          current = word;
-        }
-      }
-      if (current) lines.push(current);
-      return lines;
-    }
-
-    async function exportAllQrSheetsPng() {
-      if (AUTH.role !== "SUPER_ADMIN") {
-        alert("Fitur ini khusus Super Admin.");
-        return;
-      }
-
-      const katFilter = document.getElementById("qrExportKategori").value;
-      const perPage = Number(document.getElementById("qrExportLayout").value || 8);
-      const list = STATE.asatidz.filter(a => katFilter === "ALL" || a.KATEGORI === katFilter);
-
-      if (list.length === 0) {
-        alert("Tidak ada data asatidz untuk kategori yang dipilih.");
-        return;
-      }
-
-      const btn = document.getElementById("exportQrBtn");
-      const statusEl = document.getElementById("qrExportStatus");
-      btn.disabled = true;
-
-      try {
-        const s = STATE.settings || {};
-        const lembaga = s.NAMA_LEMBAGA || "PP. MIFTAHUL ULUM AMTSILATI";
-        const logoImg = await loadImageSafe((s.LOGO_URL || "").trim());
-
-        const W = 1240;
-        const H = 1754;
-        const marginX = 48;
-        const topHeaderH = 92;
-        const marginBottom = 42;
-        const gap = 22;
-
-        const cols = 2;
-        const rows = perPage === 6 ? 3 : 4;
-        const cardW = (W - marginX * 2 - gap * (cols - 1)) / cols;
-        const cardH = (H - topHeaderH - marginBottom - gap * (rows - 1)) / rows;
-        const totalPages = Math.ceil(list.length / perPage);
-
-        for (let p = 0; p < totalPages; p++) {
-          statusEl.textContent = `Membuat lembar ${p + 1}/${totalPages}...`;
-          await waitFrames(1);
-
-          const canvas = document.createElement("canvas");
-          canvas.width = W;
-          canvas.height = H;
-          const ctx = canvas.getContext("2d");
-
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, W, H);
-
-          ctx.fillStyle = "#064e3b";
-          ctx.font = "bold 24px 'Segoe UI', sans-serif";
-          ctx.fillText(`KARTU QR ASATIDZ — ${lembaga}`, marginX, 46);
-
-          ctx.fillStyle = "#475569";
-          ctx.font = "16px 'Segoe UI', sans-serif";
-          const labelKat = katFilter === "ALL" ? "Semua Unit" : katFilter;
-          ctx.fillText(`${labelKat} • Hal ${p + 1} dari ${totalPages} (${perPage} kartu/A4)`, marginX, 74);
-
-          const slice = list.slice(p * perPage, (p + 1) * perPage);
-
-          for (let idx = 0; idx < slice.length; idx++) {
-            const item = slice[idx];
-            const col = idx % cols;
-            const row = Math.floor(idx / cols);
-            const x = marginX + col * (cardW + gap);
-            const y = topHeaderH + row * (cardH + gap);
-
-            ctx.save();
-            ctx.strokeStyle = "#cbd5e1";
-            ctx.lineWidth = 2;
-            ctx.setLineDash([8, 6]);
-            drawRoundRect(ctx, x, y, cardW, cardH, 18);
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.fillStyle = "#065f46";
-            drawRoundRect(ctx, x, y, cardW, 56, 18);
-            ctx.fill();
-            ctx.fillRect(x, y + 36, cardW, 20);
-
-            if (logoImg) {
-              ctx.drawImage(logoImg, x + 14, y + 10, 36, 36);
-            }
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 16px 'Segoe UI', sans-serif";
-            ctx.fillText(lembaga.slice(0, 34), x + (logoImg ? 58 : 16), y + 34);
-
-            const qrSize = Math.min(230, Math.round(cardH * 0.56));
-            const qrDataUrl = buildQrCanvasDataUrl(item.ID, qrSize * 2);
-            const qrImg = await loadImageSafe(qrDataUrl);
-            const qrX = x + 22;
-            const qrY = y + 72;
-
-            if (qrImg) {
-              ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-            }
-
-            const textX = qrX + qrSize + 20;
-            const maxTextW = x + cardW - textX - 16;
-
-            ctx.fillStyle = "#047857";
-            ctx.font = "bold 22px monospace";
-            ctx.fillText(item.ID, textX, y + 112);
-
-            ctx.fillStyle = "#0f172a";
-            ctx.font = "bold 24px 'Segoe UI', sans-serif";
-            const namaLines = wrapCanvasText(ctx, item.NAMA || "-", maxTextW);
-            namaLines.slice(0, 3).forEach((line, i) => {
-              ctx.fillText(line, textX, y + 150 + i * 32);
-            });
-
-            ctx.fillStyle = "#475569";
-            ctx.font = "15px 'Segoe UI', sans-serif";
-            const katLines = wrapCanvasText(ctx, item.KATEGORI || "", maxTextW);
-            katLines.slice(0, 2).forEach((line, i) => {
-              ctx.fillText(line, textX, y + cardH - 54 + i * 22);
-            });
-          }
-
-          const link = document.createElement("a");
-          const slug = katFilter === "ALL" ? "SEMUA" : katFilter.replace(/[^A-Z0-9]+/gi, "_");
-          link.download = `QR-Asatidz-A4-${slug}-${perPage}perSheet-Hal-${p + 1}.png`;
-          link.href = canvas.toDataURL("image/png");
-          link.click();
-
-          await new Promise(r => setTimeout(r, 350));
-        }
-
-        statusEl.textContent = `Selesai! ${totalPages} file PNG A4 diunduh.`;
-      } catch (err) {
-        alert("Gagal membuat PNG A4: " + err.message);
-        statusEl.textContent = "";
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function startScanner() {
-      if (isScanning) return;
-      html5QrCode = new Html5Qrcode("reader");
-      html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        async (decodedText) => {
-          stopScanner();
-          const box = document.getElementById("scanResultBox");
-          box.classList.remove("hidden");
-          box.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mencatat absensi untuk <b>${decodedText}</b>...`;
-
-          const res = await postAPI({
-            action: "recordAbsensi",
-            pin: AUTH.pin,
-            id_asatidz: decodedText,
-            metode: "SCAN_QR"
-          });
-
-          if (res.status === "ok") {
-            const d = res.detail;
-            const lateInfo = d.status === "TERLAMBAT"
-              ? `TERLAMBAT (${d.menit_terlambat} menit — resmi ${d.jam_resmi}, toleransi ${d.toleransi} mnt)`
-              : "HADIR (Tepat Waktu)";
-            box.className = "p-4 rounded-xl text-left text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
-            box.innerHTML = `
-              <div class="font-bold text-base mb-1"><i class="fa-solid fa-circle-check mr-1"></i> Absensi Berhasil!</div>
-              <div><b>Nama:</b> ${d.nama}</div>
-              <div><b>Kategori:</b> ${d.kategori}</div>
-              <div><b>Waktu:</b> ${d.hari}, ${formatTanggalIndo(d.tanggal)} — <b>${d.jam} WIB</b></div>
-              <div><b>Status:</b> ${lateInfo}</div>`;
-            loadData();
-          } else {
-            box.className = "p-4 rounded-xl text-left text-sm bg-rose-50 border border-rose-200 text-rose-900";
-            box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${res.message}`;
-          }
-        }
-      ).then(() => { isScanning = true; })
-       .catch(err => alert("Gagal membuka kamera: " + err));
-    }
-
-    function stopScanner() {
-      if (html5QrCode && isScanning) {
-        html5QrCode.stop().then(() => { isScanning = false; });
-      }
-    }
+    setInterval(() => { document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }); }, 1000);
+    updateAuthUI();
+    loadData();
   </script>
 </body>
 </html>
