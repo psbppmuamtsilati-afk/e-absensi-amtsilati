@@ -15,6 +15,20 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .nav-item.active { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
     @media print { aside, header, .no-print { display: none !important; } }
+    #sidebar { background:#0b4a45; border-color:#0b4a45; height:100dvh; }
+    #sidebar * { border-color:rgba(255,255,255,.14); }
+    #sidebar h1, #sidebar p, #sidebar nav button, #sidebar nav div { color:#fff; }
+    #sidebar .bg-teal-50 { background:transparent; }
+    #sidebar nav button:hover { background:rgba(255,255,255,.1); }
+    #sidebar nav button.active { background:#fff; color:#0b4a45; }
+    #authBtn { background:#fff; color:#0b4a45; }
+    .btn-apk { display:block; text-align:center; background:#f2c14e; color:#2b2100; font-weight:800; font-size:14px; padding:10px; border-radius:12px; }
+    #bottomNav { position:fixed; left:0; right:0; bottom:0; z-index:25; gap:4px; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:#0b4a45; }
+    #bottomNav > * { flex:1; color:#fff; font-size:12px; font-weight:700; text-align:center; padding:10px 4px; border-radius:12px; }
+    #bottomNav .nav-item.active { background:#fff; color:#0b4a45; }
+    #bottomNav .btn-apk { color:#2b2100; }
+    .in-app .btn-apk { display:none; }
+    @media (max-width:1023px) { main { padding-bottom:90px !important; } #toast { bottom:84px; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row">
@@ -59,7 +73,6 @@
     <nav class="p-3 space-y-1 flex-1 overflow-y-auto text-sm font-semibold">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Dashboard</button>
       <button onclick="switchTab('izin-form')" data-tab="izin-form" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Form Perizinan</button>
-      <button onclick="switchTab('unduh')" data-tab="unduh" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Download &amp; APK</button>
 
       <div class="pt-3 pb-1 px-3 text-[10px] uppercase text-slate-400">Pengurus (PIN)</div>
       <button onclick="switchTab('scan')" data-tab="scan" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 flex justify-between"><span>Scan QR Kamera</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">PIN</span></button>
@@ -73,7 +86,7 @@
     </nav>
 
     <div class="p-4 border-t space-y-2">
-      <button id="installAppBtn" onclick="installPwa()" class="w-full py-2 rounded-xl border border-teal-700 text-teal-800 text-xs font-bold hidden">Install Aplikasi (PWA)</button>
+      <a href="E-Absensi-Asatidz.apk" download class="btn-apk">Download APK</a>
       <button id="authBtn" onclick="openPinModal()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold">Masuk Pengurus (PIN)</button>
       <button id="logoutBtn" onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-800 text-sm font-bold hidden">Keluar ke Tamu</button>
     </div>
@@ -127,36 +140,6 @@
             </thead>
             <tbody id="tbodyAbsensi" class="divide-y divide-slate-100"></tbody>
           </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- DOWNLOAD & APK -->
-    <section id="tab-unduh" class="hidden space-y-5 max-w-3xl">
-      <div>
-        <h2 class="text-2xl font-extrabold">Download Aplikasi &amp; Berkas Sumber</h2>
-        <p class="text-sm text-slate-500">Unduh berkas aplikasi langsung dari browser atau build APK Android gratis via PWABuilder.</p>
-      </div>
-      <div class="grid sm:grid-cols-2 gap-4">
-        <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">1. Aplikasi Web (<code>index.html</code>)</h3>
-          <p class="text-xs text-slate-500">Siap diunggah ke GitHub Pages untuk akses HTTPS &amp; install PWA.</p>
-          <button onclick="downloadCurrentHtml()" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-bold">Download index.html</button>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">2. Rekap Absensi (<code>.csv</code>)</h3>
-          <p class="text-xs text-slate-500">Ekspor seluruh data absensi ke Excel/Spreadsheet.</p>
-          <button onclick="exportAbsensiCsv()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download Rekap CSV</button>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">3. Install di HP (PWA)</h3>
-          <p class="text-xs text-slate-500">Buka halaman ini di Chrome Android lalu pilih <em>Add to Home screen</em>.</p>
-          <button onclick="installPwa()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Install Sekarang</button>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border space-y-3">
-          <h3 class="font-bold text-slate-900">4. Buat APK Android (PWABuilder)</h3>
-          <p class="text-xs text-slate-500">Masukkan URL GitHub Pages Anda ke PWABuilder untuk mengunduh APK/AAB.</p>
-          <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener" class="block text-center w-full py-2.5 rounded-xl border border-teal-700 text-teal-800 text-xs font-bold">Buka PWABuilder.com</a>
         </div>
       </div>
     </section>
@@ -375,7 +358,7 @@
     let AUTH = { pin: sessionStorage.getItem("auth_pin") || "", role: sessionStorage.getItem("auth_role") || "" };
     let SELECTED = new Set();
     let SELECTED_ASATIDZ = new Set();
-    let html5Qr = null, pendingTab = null, deferredInstallPrompt = null;
+    let html5Qr = null, pendingTab = null;
 
     function applyManifest() {
       const manifest = {
@@ -390,32 +373,11 @@
       document.getElementById("pwaManifestLink").href = url;
     }
 
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById("installAppBtn").classList.remove("hidden");
-    });
-
-    async function installPwa() {
-      if (!deferredInstallPrompt) return showToast("Gunakan menu browser HP: Add to Home screen.");
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-    }
-
-    function downloadCurrentHtml() {
-      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "index.html"; a.click();
-      URL.revokeObjectURL(url);
-    }
-
     function exportAbsensiCsv() {
       if (!STATE.absensi.length) return showToast("Belum ada data absensi.", true);
       const header = ["TANGGAL", "JAM", "ID_ASATIDZ", "NAMA", "KATEGORI", "STATUS", "MENIT_TERLAMBAT", "METODE", "KETERANGAN"];
       const lines = [header.join(",")].concat(STATE.absensi.map(r => header.map(h => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(",")));
+      if (window.Android) return Android.saveCsv(lines.join("\n"));
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -764,5 +726,12 @@
     updateAuthUI();
     loadData();
   </script>
+<nav id="bottomNav" class="flex lg:hidden no-print">
+    <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-item" data-tab="izin-form" onclick="switchTab('izin-form')">Izin</button>
+    <button class="nav-item" data-tab="scan" onclick="switchTab('scan')">Scan QR</button>
+    <a href="E-Absensi-Asatidz.apk" download class="btn-apk">Download APK</a>
+  </nav>
+  <script>if (navigator.userAgent.includes("EAbsensiApp")) document.documentElement.classList.add("in-app");</script>
 </body>
 </html>
