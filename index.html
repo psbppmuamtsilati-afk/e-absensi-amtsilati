@@ -74,6 +74,7 @@
 
     <nav class="p-3 space-y-1 flex-1 overflow-y-auto text-sm font-semibold">
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Dashboard</button>
+      <button onclick="switchTab('kalender')" data-tab="kalender" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl">Kalender &amp; Agenda</button>
       <button onclick="switchTab('rekap')" data-tab="rekap" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl">Rekap &amp; Ranking</button>
       <button onclick="switchTab('izin-form')" data-tab="izin-form" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100">Form Perizinan</button>
 
@@ -162,6 +163,25 @@
         <thead class="bg-slate-50 text-xs"><tr><th class="p-3">Nama</th><th class="p-3">Hadir</th><th class="p-3">Terlambat</th><th class="p-3">Menit</th><th class="p-3">Izin</th><th class="p-3">Sakit</th><th class="p-3">Alpa</th><th class="p-3">Disiplin</th></tr></thead>
         <tbody id="rkBody" class="divide-y"></tbody></table></div>
       <button onclick="unduhRekap()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Download CSV sesuai filter</button>
+    </section>
+
+    <section id="tab-kalender" class="hidden space-y-3 max-w-3xl">
+      <h2 class="text-2xl font-extrabold">Kalender &amp; Agenda</h2>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="geserBulan(-1)" class="border rounded-xl px-3 py-2 text-sm bg-white">‹</button>
+        <div class="text-center"><p id="klJudul" class="font-extrabold"></p><p id="klHijri" class="text-xs text-teal-700 font-semibold"></p></div>
+        <button onclick="geserBulan(1)" class="border rounded-xl px-3 py-2 text-sm bg-white">›</button>
+      </div>
+      <div class="flex justify-between text-xs"><button onclick="geserBulan(0)" class="border rounded-xl px-3 py-2 text-sm bg-white">Hari ini</button>
+        <label>Koreksi Hijriyah <select id="klKoreksi" onchange="simpanKoreksi(this.value)" class="border rounded-xl px-3 py-2 text-sm bg-white"><option value="-1">-1 hari</option><option value="0" selected>0</option><option value="1">+1 hari</option></select></label></div>
+      <div id="klGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+      <div class="bg-white rounded-2xl border p-4"><h3 class="font-bold mb-2">Libur, hari besar &amp; agenda bulan ini</h3><div id="klDaftar" class="divide-y text-sm"></div></div>
+      <form id="klForm" onsubmit="tambahAgenda(event)" class="hidden bg-white rounded-2xl border p-4 grid sm:grid-cols-2 gap-2">
+        <h3 class="font-bold sm:col-span-2">Tambah Agenda (Admin)</h3>
+        <input id="agTgl" type="date" required class="border rounded-xl px-3 py-2 text-sm bg-white" /><input id="agJam" type="time" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+        <input id="agJudul" required placeholder="Judul, mis. Rapat Asatidz" class="border rounded-xl px-3 py-2 text-sm bg-white" /><input id="agKet" placeholder="Tempat / keterangan" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+        <button class="sm:col-span-2 py-2 rounded-xl bg-teal-700 text-white font-bold text-sm">Simpan Agenda</button>
+      </form>
     </section>
 
     <!-- IZIN FORM -->
@@ -543,6 +563,7 @@
         </tr>`).join("") : `<tr><td colspan="${canEdit ? 7 : 5}" class="px-4 py-6 text-center text-slate-400">Belum ada data.</td></tr>`;
       document.getElementById("selCount").textContent = SELECTED.size;
       renderRekap();
+      renderKalender();
       document.getElementById("bulkDelBtn").classList.toggle("hidden", !canEdit || SELECTED.size === 0);
     }
 
@@ -799,6 +820,56 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "rekap-asatidz.csv"; a.click();
     }
 
+    const LIBUR = {"2026-01-01": "Tahun Baru Masehi", "2026-01-16": "Isra Mikraj", "2026-02-17": "Tahun Baru Imlek", "2026-03-19": "Hari Raya Nyepi", "2026-03-21": "Idul Fitri 1447 H", "2026-03-22": "Idul Fitri 1447 H", "2026-04-03": "Wafat Yesus Kristus", "2026-04-05": "Paskah", "2026-05-01": "Hari Buruh", "2026-05-14": "Kenaikan Yesus Kristus", "2026-05-27": "Idul Adha 1447 H", "2026-05-31": "Hari Raya Waisak", "2026-06-01": "Hari Lahir Pancasila", "2026-06-16": "Tahun Baru Islam 1448 H", "2026-08-17": "Proklamasi Kemerdekaan RI", "2026-08-25": "Maulid Nabi Muhammad SAW", "2026-12-25": "Hari Raya Natal", "2027-01-01": "Tahun Baru Masehi", "2027-01-05": "Isra Mikraj 1448 H", "2027-02-06": "Tahun Baru Imlek", "2027-03-08": "Hari Raya Nyepi", "2027-03-10": "Idul Fitri 1448 H", "2027-03-11": "Idul Fitri 1448 H", "2027-03-26": "Wafat Yesus Kristus", "2027-03-28": "Paskah", "2027-05-01": "Hari Buruh", "2027-05-06": "Kenaikan Yesus Kristus", "2027-05-17": "Idul Adha 1448 H", "2027-05-20": "Hari Raya Waisak", "2027-06-01": "Hari Lahir Pancasila", "2027-06-06": "Tahun Baru Islam 1449 H", "2027-08-15": "Maulid Nabi Muhammad SAW", "2027-08-17": "Proklamasi Kemerdekaan RI", "2027-12-25": "Hari Raya Natal", "2027-12-26": "Isra Mikraj 1449 H"};
+    const CUTI = {"2026-02-16": "Imlek", "2026-03-18": "Nyepi", "2026-03-20": "Idul Fitri", "2026-03-23": "Idul Fitri", "2026-03-24": "Idul Fitri", "2026-05-15": "Kenaikan Yesus Kristus", "2026-05-28": "Idul Adha", "2026-12-24": "Natal", "2027-02-05": "Imlek", "2027-03-09": "Idul Fitri", "2027-03-12": "Idul Fitri", "2027-03-15": "Idul Fitri", "2027-03-25": "Wafat Yesus Kristus", "2027-05-18": "Idul Adha", "2027-05-19": "Waisak", "2027-12-24": "Natal"};
+    const NASIONAL = { "01-31": "Harlah NU (Masehi)", "04-21": "Hari Kartini", "05-02": "Hari Pendidikan Nasional", "10-22": "Hari Santri", "10-28": "Sumpah Pemuda", "11-10": "Hari Pahlawan", "11-25": "Hari Guru", "12-22": "Hari Ibu" };
+    const ISLAM = { "1-10": "Asyura", "8-15": "Nisfu Sya'ban", "9-1": "Awal Ramadan", "9-17": "Nuzulul Qur'an", "12-9": "Hari Arafah" };
+    const BLN_H = ["Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syakban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
+    const fmtH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", day: "numeric", month: "numeric", year: "numeric" });
+    let KL = null, KOREKSI = 0;
+    try { KOREKSI = Number(localStorage.getItem("koreksi_hijri")) || 0; } catch (e) {}
+    function hijri(ms) { const p = {}; fmtH.formatToParts(ms + KOREKSI * 864e5).forEach(x => p[x.type] = parseInt(x.value, 10)); return p; }
+    function pasaran(ms) { const n = Math.round((ms - Date.UTC(1945, 7, 17)) / 864e5); return ["Legi", "Pahing", "Pon", "Wage", "Kliwon"][((n % 5) + 5) % 5]; }
+    function simpanKoreksi(v) { KOREKSI = Number(v); try { localStorage.setItem("koreksi_hijri", v); } catch (e) {} renderKalender(); }
+    function geserBulan(n) { KL = n ? new Date(Date.UTC(KL.getUTCFullYear(), KL.getUTCMonth() + n, 1)) : null; renderKalender(); }
+    function renderKalender() {
+      const el = id => document.getElementById(id), today = hariIni();
+      KL ||= new Date(today.slice(0, 7) + "-01T00:00:00Z");
+      const y = KL.getUTCFullYear(), m = KL.getUTCMonth(), total = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      el("klKoreksi").value = String(KOREKSI);
+      el("klForm").classList.toggle("hidden", !isStaff());
+      el("klJudul").textContent = KL.toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+      const h1 = hijri(Date.UTC(y, m, 1)), h2 = hijri(Date.UTC(y, m, total));
+      el("klHijri").textContent = `${BLN_H[h1.month - 1]} ${h1.year} – ${BLN_H[h2.month - 1]} ${h2.year} H`;
+      let grid = ["Ahd", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d, i) => `<div class="text-xs font-bold py-1 ${i ? "" : "text-rose-600"}">${d}</div>`).join("") + "<div></div>".repeat(KL.getUTCDay()), daftar = "";
+      for (let d = 1; d <= total; d++) {
+        const ms = Date.UTC(y, m, d), iso = new Date(ms).toISOString().slice(0, 10), h = hijri(ms);
+        const agenda = (STATE.agenda || []).filter(a => isoTgl(a.TANGGAL) === iso);
+        const besar = [NASIONAL[iso.slice(5)], ISLAM[`${h.month}-${h.day}`]].filter(Boolean);
+        const merah = LIBUR[iso] || new Date(ms).getUTCDay() === 0;
+        const warna = iso === today ? "ring-2 ring-teal-600" : "";
+        grid += `<button type="button" onclick="document.getElementById('agTgl').value='${iso}'" class="rounded-lg border py-1 ${CUTI[iso] ? "bg-amber-50" : "bg-white"} ${warna}"><b class="block text-base ${merah ? "text-rose-600" : ""}">${d}</b><span class="block text-[10px] text-teal-700">${h.day}</span><span class="block text-[10px] text-slate-500">${pasaran(ms)}</span><span class="block h-2 leading-none text-amber-500">${agenda.length ? "●" : ""}</span></button>`;
+        const baris = (teks, cls, extra = "") => daftar += `<div class="py-2 flex justify-between gap-2"><span><b>${d}</b> ${pasaran(ms)} · <span class="${cls}">${teks}</span></span>${extra}</div>`;
+        if (LIBUR[iso]) baris(LIBUR[iso], "text-rose-600 font-semibold");
+        if (CUTI[iso]) baris("Cuti bersama " + CUTI[iso], "text-amber-700");
+        besar.forEach(t => baris(t, "text-slate-600"));
+        agenda.forEach(a => baris(`${esc(a.JAM)} <b>${esc(a.JUDUL)}</b> ${esc(a.KETERANGAN)}`, "text-teal-800", isStaff() ? `<button onclick="hapusAgenda('${esc(a.ID)}')" class="text-rose-600 text-xs font-bold">Hapus</button>` : ""));
+      }
+      el("klGrid").innerHTML = grid;
+      el("klDaftar").innerHTML = daftar || '<p class="text-slate-400 py-2">Belum ada.</p>';
+    }
+    async function tambahAgenda(e) {
+      e.preventDefault();
+      const v = id => document.getElementById(id).value;
+      const res = await apiPost({ action: "addAgenda", tanggal: v("agTgl"), jam: v("agJam"), judul: v("agJudul"), keterangan: v("agKet") });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") { e.target.reset(); loadData(); }
+    }
+    async function hapusAgenda(id) {
+      if (!confirm("Hapus agenda ini?")) return;
+      const res = await apiPost({ action: "deleteAgenda", id });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
+    }
+
     function keteranganWaktu() {
       const t = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }).slice(0, 5);
       const jadwal = [["05:00", "06:00", "Waktu Binnadzhor Subuh"], ["07:30", "08:00", "Persiapan Diniyah"], ["08:00", "11:00", "Waktu Diniyah"], ["19:00", "20:30", "Waktu ITQ"]];
@@ -850,6 +921,7 @@
   </script>
 <nav id="bottomNav" class="flex lg:hidden no-print">
     <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-item" data-tab="kalender" onclick="switchTab('kalender')">Kalender</button>
     <button class="nav-item" data-tab="rekap" onclick="switchTab('rekap')">Rekap</button>
     <button class="nav-item" data-tab="izin-form" onclick="switchTab('izin-form')">Izin</button>
     <button class="nav-item" data-tab="scan" onclick="switchTab('scan')">Scan QR</button>
