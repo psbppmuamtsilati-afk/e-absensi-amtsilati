@@ -180,6 +180,7 @@
         <h3 class="font-bold sm:col-span-2">Tambah Agenda (Admin)</h3>
         <input id="agTgl" type="date" required class="border rounded-xl px-3 py-2 text-sm bg-white" /><input id="agJam" type="time" class="border rounded-xl px-3 py-2 text-sm bg-white" />
         <input id="agJudul" required placeholder="Judul, mis. Rapat Asatidz" class="border rounded-xl px-3 py-2 text-sm bg-white" /><input id="agKet" placeholder="Tempat / keterangan" class="border rounded-xl px-3 py-2 text-sm bg-white" />
+        <label class="sm:col-span-2 text-sm">Warna kotak <select id="agWarna" class="border rounded-xl px-3 py-2 text-sm bg-white"></select></label>
         <button class="sm:col-span-2 py-2 rounded-xl bg-teal-700 text-white font-bold text-sm">Simpan Agenda</button>
       </form>
     </section>
@@ -827,6 +828,14 @@
     const BLN_H = ["Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syakban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
     const fmtH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", day: "numeric", month: "numeric", year: "numeric" });
     let KL = null, KOREKSI = 0;
+    const WARNA = [["#fde68a", "Kuning"], ["#bbf7d0", "Hijau"], ["#bfdbfe", "Biru"], ["#fbcfe8", "Merah muda"], ["#ddd6fe", "Ungu"], ["#fed7aa", "Jingga"]];
+    const opsiWarna = dipilih => WARNA.map(([k, n]) => `<option value="${k}" ${k === dipilih ? "selected" : ""}>${n}</option>`).join("");
+    const warnaAgendaSah = a => WARNA.some(w => w[0] === a.WARNA) ? a.WARNA : WARNA[0][0];
+    document.getElementById("agWarna").innerHTML = opsiWarna();
+    async function ubahWarna(id, warna) {
+      const res = await apiPost({ action: "warnaAgenda", id, warna });
+      showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
+    }
     try { KOREKSI = Number(localStorage.getItem("koreksi_hijri")) || 0; } catch (e) {}
     function hijri(ms) { const p = {}; fmtH.formatToParts(ms + KOREKSI * 864e5).forEach(x => p[x.type] = parseInt(x.value, 10)); return p; }
     function pasaran(ms) { const n = Math.round((ms - Date.UTC(1945, 7, 17)) / 864e5); return ["Legi", "Pahing", "Pon", "Wage", "Kliwon"][((n % 5) + 5) % 5]; }
@@ -848,12 +857,12 @@
         const besar = [NASIONAL[iso.slice(5)], ISLAM[`${h.month}-${h.day}`]].filter(Boolean);
         const merah = LIBUR[iso] || new Date(ms).getUTCDay() === 0;
         const warna = iso === today ? "ring-2 ring-teal-600" : "";
-        grid += `<button type="button" onclick="document.getElementById('agTgl').value='${iso}'" class="rounded-lg border py-1 ${CUTI[iso] ? "bg-amber-50" : "bg-white"} ${warna}"><b class="block text-base ${merah ? "text-rose-600" : ""}">${d}</b><span class="block text-[10px] text-teal-700">${h.day}</span><span class="block text-[10px] text-slate-500">${pasaran(ms)}</span><span class="block h-2 leading-none text-amber-500">${agenda.length ? "●" : ""}</span></button>`;
+        grid += `<button type="button" onclick="document.getElementById('agTgl').value='${iso}'" style="${agenda.length ? "background:" + warnaAgendaSah(agenda[0]) : ""}" class="rounded-lg border py-1 ${CUTI[iso] ? "bg-amber-50" : "bg-white"} ${warna}"><b class="block text-base ${merah ? "text-rose-600" : ""}">${d}</b><span class="block text-[10px] text-teal-700">${h.day}</span><span class="block text-[10px] text-slate-500">${pasaran(ms)}</span><span class="block h-2 leading-none text-amber-500">${agenda.length ? "●" : ""}</span></button>`;
         const baris = (teks, cls, extra = "") => daftar += `<div class="py-2 flex justify-between gap-2"><span><b>${d}</b> ${pasaran(ms)} · <span class="${cls}">${teks}</span></span>${extra}</div>`;
         if (LIBUR[iso]) baris(LIBUR[iso], "text-rose-600 font-semibold");
         if (CUTI[iso]) baris("Cuti bersama " + CUTI[iso], "text-amber-700");
         besar.forEach(t => baris(t, "text-slate-600"));
-        agenda.forEach(a => baris(`${esc(a.JAM)} <b>${esc(a.JUDUL)}</b> ${esc(a.KETERANGAN)}`, "text-teal-800", isStaff() ? `<button onclick="hapusAgenda('${esc(a.ID)}')" class="text-rose-600 text-xs font-bold">Hapus</button>` : ""));
+        agenda.forEach(a => baris(`${esc(a.JAM)} <b>${esc(a.JUDUL)}</b> ${esc(a.KETERANGAN)}`, "text-teal-800", isStaff() ? `<span class="flex gap-2 items-center shrink-0"><select onchange="ubahWarna('${esc(a.ID)}', this.value)" class="border rounded text-xs" style="background:${warnaAgendaSah(a)}">${opsiWarna(warnaAgendaSah(a))}</select><button onclick="hapusAgenda('${esc(a.ID)}')" class="text-rose-600 text-xs font-bold">Hapus</button></span>` : ""));
       }
       el("klGrid").innerHTML = grid;
       el("klDaftar").innerHTML = daftar || '<p class="text-slate-400 py-2">Belum ada.</p>';
@@ -861,7 +870,7 @@
     async function tambahAgenda(e) {
       e.preventDefault();
       const v = id => document.getElementById(id).value;
-      const res = await apiPost({ action: "addAgenda", tanggal: v("agTgl"), jam: v("agJam"), judul: v("agJudul"), keterangan: v("agKet") });
+      const res = await apiPost({ action: "addAgenda", tanggal: v("agTgl"), jam: v("agJam"), judul: v("agJudul"), keterangan: v("agKet"), warna: v("agWarna") });
       showToast(res.message, res.status !== "ok"); if (res.status === "ok") { e.target.reset(); loadData(); }
     }
     async function hapusAgenda(id) {
