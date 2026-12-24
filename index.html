@@ -265,6 +265,7 @@
             <input id="astCheckAll" type="checkbox" onchange="toggleAllAsatidz(this.checked)" class="w-4 h-4 accent-teal-700" />
             Pilih Semua
           </label>
+          <button type="button" onclick="unduhKartuA4()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">Download PNG A4 (9 QR)</button>
           <button id="bulkDelAsatidzBtn" onclick="bulkDeleteAsatidz()" class="hidden px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">
             Hapus Terpilih (<span id="astSelCount">0</span>)
           </button>
@@ -804,7 +805,44 @@
       const j = jadwal.find(([a, z]) => t >= a && t < z);
       document.querySelectorAll(".ket-waktu").forEach(el => { el.textContent = j ? j[2] : ""; el.classList.toggle("hidden", !j); });
     }
-    keteranganWaktu(); setInterval(keteranganWaktu, 1000);
+    keteranganWaktu(); async function unduhKartuA4() {
+      let list = getFilteredAsatidz().filter(a => SELECTED_ASATIDZ.has(String(a.ID)));
+      if (!list.length) list = getFilteredAsatidz().filter(a => a.STATUS !== "NONAKTIF");
+      if (!list.length) return showToast("Belum ada data asatidz.", true);
+      const logo = new Image(); logo.src = document.querySelector('link[rel="icon"]').href; await logo.decode();
+      const total = Math.ceil(list.length / 9), W = 760, H = 1102;
+      for (let p = 0; p < total; p++) {
+        const c = document.createElement("canvas"); c.width = 2480; c.height = 3508;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.textAlign = "center";
+        const tulis = (t, x, y, size, warna) => {
+          g.fillStyle = warna;
+          do { g.font = `bold ${size}px Arial`; size -= 2; } while (g.measureText(t).width > W - 60 && size > 20);
+          g.fillText(t, x, y);
+        };
+        list.slice(p * 9, p * 9 + 9).forEach((a, i) => {
+          const x = 100 + (i % 3) * W, y = 101 + Math.floor(i / 3) * H, mid = x + W / 2;
+          g.setLineDash([18, 12]); g.strokeStyle = "#999"; g.lineWidth = 3; g.strokeRect(x, y, W, H);
+          g.drawImage(logo, mid - 90, y + 30, 180, 180);
+          tulis(STATE.settings?.NAMA_LEMBAGA || "PP. MIFTAHUL ULUM AMTSILATI", mid, y + 265, 40, "#0b4a45");
+          const box = document.createElement("div");
+          new QRCode(box, { text: String(a.ID), width: 580, height: 580, correctLevel: QRCode.CorrectLevel.H });
+          g.drawImage(box.querySelector("canvas"), mid - 290, y + 300);
+          tulis(a.NAMA, mid, y + 955, 58, "#000");
+          tulis(a.ID, mid, y + 1012, 40, "#0b4a45");
+          tulis(a.KATEGORI, mid, y + 1062, 34, "#555");
+        });
+        const nama = `kartu-qr-${p + 1}-dari-${total}.png`, url = c.toDataURL("image/png");
+        if (window.Android) {
+          if (!Android.savePng(nama, url.split(",")[1])) return showToast("Gagal menyimpan. Unduh lewat Chrome.", true);
+        } else {
+          const l = document.createElement("a"); l.href = url; l.download = nama; l.click();
+          await new Promise(r => setTimeout(r, 700));
+        }
+      }
+      showToast(`${total} lembar A4 diunduh${window.Android ? " ke Galeri (Pictures)" : ""}.`);
+    }
+
+    setInterval(keteranganWaktu, 1000);
 
     setInterval(() => { document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }); }, 1000);
     updateAuthUI();
