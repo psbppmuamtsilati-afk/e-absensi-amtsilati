@@ -879,11 +879,24 @@
       showToast(res.message, res.status !== "ok"); if (res.status === "ok") loadData();
     }
 
-    function keteranganWaktu() {
-      const t = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }).slice(0, 5);
-      const jadwal = [["05:00", "06:00", "Waktu Binnadzhor Subuh"], ["07:30", "08:00", "Persiapan Diniyah"], ["08:00", "11:00", "Waktu Diniyah"], ["19:00", "20:30", "Waktu ITQ"]];
+    function keteranganWaktu(now = new Date()) {
+      const t = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }).slice(0, 5);
+      const hari = new Date(now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) + "T00:00:00Z").getUTCDay(); // 0 Ahad ... 4 Kamis, 5 Jumat
+      // [mulai, selesai, keterangan, hari libur, keterangan saat libur]
+      const jadwal = [
+        ["05:00", "06:00", "Waktu Binnadzhor Subuh", [0, 4, 5], "BINNADZHOR SUBUH LIBUR"],
+        ["07:30", "08:00", "Persiapan Diniyah", [5], ""],
+        ["08:00", "11:00", "Waktu Diniyah", [5], "DINIYAH LIBUR"],
+        ["19:00", "20:30", "Waktu ITQ", [0, 4], "ITQ LIBUR"]
+      ];
       const j = jadwal.find(([a, z]) => t >= a && t < z);
-      document.querySelectorAll(".ket-waktu").forEach(el => { el.textContent = j ? j[2] : ""; el.classList.toggle("hidden", !j); });
+      const libur = Boolean(j) && j[3].includes(hari);
+      const teks = j ? (libur ? j[4] : j[2]) : "";
+      document.querySelectorAll(".ket-waktu").forEach(el => {
+        el.textContent = teks; el.classList.toggle("hidden", !teks);
+        el.style.background = libur ? "#e11d48" : "#f2c14e"; el.style.color = libur ? "#fff" : "#2b2100";
+      });
+      return teks;
     }
     keteranganWaktu(); async function unduhKartuA4() {
       let list = getFilteredAsatidz().filter(a => SELECTED_ASATIDZ.has(String(a.ID)));
@@ -922,7 +935,7 @@
       showToast(`${total} lembar A4 diunduh${window.Android ? " ke Galeri (Pictures)" : ""}.`);
     }
 
-    setInterval(keteranganWaktu, 1000);
+    setInterval(() => keteranganWaktu(), 1000);
 
     setInterval(() => { document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }); }, 1000);
     updateAuthUI();
